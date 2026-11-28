@@ -49,7 +49,7 @@ return new class extends Migration
             $table->string('provider', 40)->nullable();
             $table->string('reference', 100)->nullable();
             $table->string('notes', 500)->nullable();
-            $table->timestamp('transacted_at')->index();
+            $table->dateTime('transacted_at')->index();
             $table->foreignId('reversed_transaction_id')->nullable();
             SchemaColumns::userstamps($table);
             $table->timestamps();

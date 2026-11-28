@@ -34,7 +34,7 @@ return new class extends Migration
             $table->string('payment_status', 20)->default('paid')->index()->comment('paid | partial | unpaid');
             $table->date('due_date')->nullable()->index();
             $table->timestamp('fully_paid_at')->nullable();
-            $table->timestamp('sold_at')->index();
+            $table->dateTime('sold_at')->index();
             $table->string('notes', 1000)->nullable();
             $table->timestamp('cancelled_at')->nullable();
             $table->foreignId('cancelled_by')->nullable();
@@ -76,7 +76,7 @@ return new class extends Migration
             $table->string('provider', 40)->nullable()->comment('M-Pesa, Tigo Pesa, Airtel Money, HaloPesa, CRDB ...');
             $table->string('reference', 100)->nullable()->index()->comment('Transaction ID / receipt');
             $table->string('payer_phone', 30)->nullable();
-            $table->timestamp('paid_at')->index();
+            $table->dateTime('paid_at')->index();
             $table->string('notes', 500)->nullable();
             $table->foreignId('received_by')->nullable()->constrained('users');
             SchemaColumns::userstamps($table);

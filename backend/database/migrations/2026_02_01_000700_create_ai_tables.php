@@ -56,7 +56,7 @@ return new class extends Migration
             $table->string('band', 2);
             $table->decimal('suggested_limit', 15, 2)->default(0);
             $table->json('factors');
-            $table->timestamp('computed_at');
+            $table->dateTime('computed_at');
             $table->index(['customer_id', 'computed_at']);
         });
     }

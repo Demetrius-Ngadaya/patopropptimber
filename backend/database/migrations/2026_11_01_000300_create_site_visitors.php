@@ -18,8 +18,8 @@ return new class extends Migration
             $table->string('visitor_key', 64)->unique();
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
             $table->string('kind', 10)->default('guest')->index()->comment('guest | customer | staff');
-            $table->timestamp('first_seen_at');
-            $table->timestamp('last_seen_at')->index();
+            $table->dateTime('first_seen_at');
+            $table->dateTime('last_seen_at')->index();
             $table->unsignedInteger('visits')->default(1)->comment('sessions: a new one after 30 minutes away');
             $table->unsignedInteger('page_views')->default(0);
             $table->string('current_path', 255)->nullable();
@@ -44,8 +44,8 @@ return new class extends Migration
             $table->foreignId('site_visitor_id')->constrained()->cascadeOnDelete();
             $table->date('day')->index();
             $table->unsignedInteger('page_views')->default(0);
-            $table->timestamp('first_at');
-            $table->timestamp('last_at');
+            $table->dateTime('first_at');
+            $table->dateTime('last_at');
             $table->unique(['site_visitor_id', 'day']);
         });
 

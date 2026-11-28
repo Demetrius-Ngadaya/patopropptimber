@@ -26,7 +26,7 @@ return new class extends Migration
             $table->string('notes', 1000)->nullable();
             $table->string('receive_notes', 1000)->nullable();
             $table->foreignId('sent_by')->constrained('users');
-            $table->timestamp('sent_at');
+            $table->dateTime('sent_at');
             $table->foreignId('received_by')->nullable()->constrained('users');
             $table->timestamp('received_at')->nullable();
             $table->foreignId('cancelled_by')->nullable()->constrained('users');
@@ -60,7 +60,7 @@ return new class extends Migration
             SchemaColumns::money($table, 'sold_amount');
             SchemaColumns::money($table, 'amount_received');
             SchemaColumns::money($table, 'shortage');
-            $table->timestamp('issued_at');
+            $table->dateTime('issued_at');
             $table->timestamp('reconciled_at')->nullable();
             $table->foreignId('reconciled_by')->nullable()->constrained('users');
             $table->foreignId('sale_id')->nullable()->constrained();

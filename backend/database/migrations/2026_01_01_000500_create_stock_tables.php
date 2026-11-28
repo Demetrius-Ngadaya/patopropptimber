@@ -31,7 +31,7 @@ return new class extends Migration
             SchemaColumns::quantity($table, 'quantity_remaining');
             $table->string('source_type', 40)->comment('opening | purchase | transfer | return | adjustment');
             $table->unsignedBigInteger('source_id')->nullable();
-            $table->timestamp('received_at');
+            $table->dateTime('received_at');
             $table->timestamps();
             $table->index(['product_id', 'branch_id', 'quantity_remaining']);
         });
