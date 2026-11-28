@@ -24,12 +24,12 @@ return new class extends Migration
             $table->text('data');                        // encrypted: names, email, password hash, package
             $table->string('code_hash');
             $table->unsignedTinyInteger('codes_sent')->default(1);
-            $table->timestamp('code_sent_at');
+            $table->dateTime('code_sent_at');
             $table->unsignedTinyInteger('attempts')->default(0);
             $table->timestamp('verified_at')->nullable();
             $table->foreignId('business_id')->nullable()->constrained('platform_businesses')->nullOnDelete();
             $table->string('ip', 45)->nullable();
-            $table->timestamp('expires_at');
+            $table->dateTime('expires_at');
             $table->timestamps();
         });
     }
