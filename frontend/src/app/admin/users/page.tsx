@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useListState } from "@/lib/list-state";
 import { KeyRound, ListChecks, LockOpen, LogOut, Pencil, Plus, RotateCcw, ShieldOff, Trash2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { api, type ApiResponse, type Paginated } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { dateTime } from "@/lib/format";

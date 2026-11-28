@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { notFound, useRouter } from "next/navigation";
+import Link from "@/components/ui/Link";
+import { notFound } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { use, useState } from "react";
 import { useListState } from "@/lib/list-state";
 import { Plus } from "lucide-react";

@@ -38,8 +38,22 @@ export function forwardHeaders(req: NextRequest, extra: Record<string, string> =
   if (!headers.has("x-locale") && (locale === "en" || locale === "sw")) headers.set("X-Locale", locale);
   const token = req.cookies.get(TOKEN_COOKIE)?.value;
   if (token) headers.set("Authorization", `Bearer ${token}`);
+  // The platform (patopro.shezoni.com/<business>): which business this is, set by proxy.ts.
+  const business = businessOf(req);
+  if (business) headers.set("X-Business", business);
   for (const [k, v] of Object.entries(extra)) headers.set(k, v);
   return headers;
+}
+
+/** The business of a request on the platform (proxy.ts adds it), or null. */
+export function businessOf(req: NextRequest): string | null {
+  return process.env.PATOPRO_MODE === "platform" ? req.headers.get("x-business") : null;
+}
+
+/** Sign-in cookies of a business on the platform stay under its own address, so businesses never mix. */
+export function sessionPath(req: NextRequest): string {
+  const business = businessOf(req);
+  return business ? `/${business}` : "/";
 }
 
 /**
@@ -61,15 +75,15 @@ export function forbiddenCsrf() {
 
 const secure = () => process.env.COOKIE_SECURE !== "false";
 
-export function setSession(res: NextResponse, token: string, type: string, expiresAt?: string | null) {
+export function setSession(res: NextResponse, token: string, type: string, expiresAt?: string | null, path = "/") {
   const expires = expiresAt ? new Date(expiresAt) : undefined;
-  res.cookies.set(TOKEN_COOKIE, token, { httpOnly: true, secure: secure(), sameSite: "lax", path: "/", expires });
-  res.cookies.set(TYPE_COOKIE, type, { httpOnly: true, secure: secure(), sameSite: "lax", path: "/", expires });
+  res.cookies.set(TOKEN_COOKIE, token, { httpOnly: true, secure: secure(), sameSite: "lax", path, expires });
+  res.cookies.set(TYPE_COOKIE, type, { httpOnly: true, secure: secure(), sameSite: "lax", path, expires });
 }
 
-export function clearSession(res: NextResponse) {
-  res.cookies.set(TOKEN_COOKIE, "", { httpOnly: true, secure: secure(), sameSite: "lax", path: "/", maxAge: 0 });
-  res.cookies.set(TYPE_COOKIE, "", { httpOnly: true, secure: secure(), sameSite: "lax", path: "/", maxAge: 0 });
+export function clearSession(res: NextResponse, path = "/") {
+  res.cookies.set(TOKEN_COOKIE, "", { httpOnly: true, secure: secure(), sameSite: "lax", path, maxAge: 0 });
+  res.cookies.set(TYPE_COOKIE, "", { httpOnly: true, secure: secure(), sameSite: "lax", path, maxAge: 0 });
 }
 
 export function unreachable() {

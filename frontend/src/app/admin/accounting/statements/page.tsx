@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Fragment, useState } from "react";
 import { CheckCircle2, Printer, TriangleAlert } from "lucide-react";
 import type { ApiResponse } from "@/lib/api";

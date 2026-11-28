@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useState } from "react";
 import { AlertTriangle, Moon, Settings, Sun } from "lucide-react";
 import { api, type ApiResponse } from "@/lib/api";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import type { ApiResponse } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 import { ErrorState, PageHeader, Spinner } from "@/components/ui";

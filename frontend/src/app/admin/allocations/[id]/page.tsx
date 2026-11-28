@@ -1,6 +1,8 @@
 "use client";
+import { withBase } from "@/lib/base";
+import { useBase } from "@/lib/base-context";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { use, useMemo, useState } from "react";
 import { ArrowLeft, ClipboardCheck, Printer, ShoppingCart } from "lucide-react";
 import { api, type ApiResponse } from "@/lib/api";
@@ -127,6 +129,7 @@ type Line = { quantity: string };
 /** The seller sells from their own allocation: pick quantities, take payment, print the receipt. */
 function SellFromAllocation({ allocation: a }: { allocation: Allocation }) {
   const t = useT();
+  const base = useBase();
   const [lines, setLines] = useState<Record<number, Line>>({});
   const [buyer, setBuyer] = useState({ name: "", phone: "" });
   const [pay, setPay] = useState({ method: "cash", amount: "", reference: "" });
@@ -185,7 +188,7 @@ function SellFromAllocation({ allocation: a }: { allocation: Allocation }) {
             {t("Complete sale")}
           </Button>
           {last && (
-            <a href={`/receipt/${last.id}`} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 text-sm font-medium text-brand-700 hover:underline">
+            <a href={withBase(`/receipt/${last.id}`, base)} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 text-sm font-medium text-brand-700 hover:underline">
               <Printer className="size-4" /> {t("Print receipt {number}", { number: last.number })}
             </a>
           )}

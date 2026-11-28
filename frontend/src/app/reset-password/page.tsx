@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { api } from "@/lib/api";
 import { fieldErrors, useAction } from "@/lib/hooks";
 import { Button, Field, Input } from "@/components/ui";

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiUrl, forbiddenCsrf, forwardHeaders, isTrustedWrite, setSession, unreachable } from "@/lib/server/backend";
+import { apiUrl, forbiddenCsrf, forwardHeaders, isTrustedWrite, sessionPath, setSession, unreachable } from "@/lib/server/backend";
 
 export async function POST(req: NextRequest) {
   if (!isTrustedWrite(req)) return forbiddenCsrf();
@@ -23,6 +23,6 @@ export async function POST(req: NextRequest) {
 
   const { token, expires_at, user } = body.data;
   const res = NextResponse.json({ success: true, message: body.message, data: { user } });
-  setSession(res, token, user.type, expires_at);
+  setSession(res, token, user.type, expires_at, sessionPath(req));
   return res;
 }

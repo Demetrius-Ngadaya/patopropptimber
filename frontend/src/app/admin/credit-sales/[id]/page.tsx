@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { use, useState } from "react";
 import { ArrowLeft, CalendarClock, HandCoins, Phone, MapPin, Receipt } from "lucide-react";
 import { api, type ApiResponse } from "@/lib/api";

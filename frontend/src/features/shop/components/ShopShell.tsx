@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { LanguageSwitch, ThemeSwitch } from "@/components/layout/PreferenceSwitches";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "@/lib/navigation";
 import { useEffect, useState } from "react";
 import { LogOut, Package, Search, ShoppingBasket, Store, User } from "lucide-react";
 import { useAuth } from "@/lib/auth";

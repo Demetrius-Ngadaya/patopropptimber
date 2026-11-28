@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/ui/Link";
+import { useRouter } from "@/lib/navigation";
 import { BellRing, Plus } from "lucide-react";
 import type { ApiResponse } from "@/lib/api";
 import { dateTime } from "@/lib/format";

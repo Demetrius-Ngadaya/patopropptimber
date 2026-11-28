@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { use, useMemo, useState } from "react";
 import { ArrowLeft, Banknote, CheckCircle2, Download, RefreshCw, XCircle } from "lucide-react";
 import { api, download, type ApiResponse } from "@/lib/api";

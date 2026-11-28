@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useState } from "react";
 import { AlertTriangle, ArrowLeftRight, CalendarClock, PackageX, ShoppingBag, TimerOff, TrendingDown } from "lucide-react";
 import type { ApiResponse } from "@/lib/api";

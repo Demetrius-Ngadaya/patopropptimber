@@ -1,6 +1,8 @@
 "use client";
+import { scoped } from "@/lib/base";
+import { withBase } from "@/lib/base";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BadgePercent, CheckCircle2, Minus, PauseCircle, Plus, Printer, RotateCcw, ShoppingBasket, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -32,7 +34,7 @@ type EligiblePromotion = { id: number; code: string; name: string; headline: str
 
 type HeldSale = { id: number; label: string | null; total: string; created_at: string; cart: CartLine[]; customer?: Customer | null; user?: { name: string } };
 
-const cartKey = (branch: string | null) => `mz_cart_${branch ?? "x"}`;
+const cartKey = (branch: string | null) => scoped(`mz_cart_${branch ?? "x"}`);
 
 function lineTotal(l: CartLine) {
   return Math.max(0, l.quantity * l.unit_price - l.discount);
@@ -547,7 +549,7 @@ function PosScreen() {
         footer={
           <>
             <Button variant="secondary" onClick={() => setDone(null)} data-autofocus>{t("New sale")}</Button>
-            <Button icon={<Printer className="size-4" />} onClick={() => done && window.open(`/receipt/${done.id}`, "_blank", "noopener,width=420,height=700")}>
+            <Button icon={<Printer className="size-4" />} onClick={() => done && window.open(withBase(`/receipt/${done.id}`), "_blank", "noopener,width=420,height=700")}>
               {t("Print receipt")}
             </Button>
           </>

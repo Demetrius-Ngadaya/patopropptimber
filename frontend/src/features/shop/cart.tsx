@@ -1,4 +1,5 @@
 "use client";
+import { scoped } from "@/lib/base";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
@@ -35,7 +36,7 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 function read(): { items: CartItem[]; branchId: number | null } {
   try {
-    const raw = window.localStorage.getItem(KEY);
+    const raw = window.localStorage.getItem(scoped(KEY));
     if (!raw) return { items: [], branchId: null };
     const parsed = JSON.parse(raw);
     const items = Array.isArray(parsed.items) ? parsed.items.filter((i: CartItem) => i && Number.isFinite(i.product_id) && i.quantity > 0) : [];
@@ -61,7 +62,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!loaded) return;
     try {
-      window.localStorage.setItem(KEY, JSON.stringify({ items, branchId }));
+      window.localStorage.setItem(scoped(KEY), JSON.stringify({ items, branchId }));
     } catch {
       /* private mode: cart lives for this tab only */
     }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { useState } from "react";
 import { Plus, RotateCcw } from "lucide-react";
 import { api, type ApiResponse } from "@/lib/api";

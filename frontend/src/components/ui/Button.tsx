@@ -2,7 +2,7 @@
 
 import { forwardRef } from "react";
 import { Loader2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { cn } from "@/lib/format";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "saffron";

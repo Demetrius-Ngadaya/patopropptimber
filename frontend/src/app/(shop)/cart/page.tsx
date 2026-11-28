@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/ui/Link";
+import { useRouter } from "@/lib/navigation";
 import { ShoppingBasket, Trash2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/features/shop/cart";

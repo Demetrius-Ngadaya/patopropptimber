@@ -43,7 +43,23 @@ Platform-only code lives in `backend/app/Platform/` and `backend/database/migrat
 - **Owners sign in with their phone number,** typed any common way (0712…, 255712…, +255…). This works on single installs too.
 - **One cron line:** it runs the platform's own tasks, then each business's tasks in a separate process.
 
-## Step 4 (this release): paying for packages, backend
+## Step 3 (this release): the website
+
+One website build serves both kinds of install. The platform is switched on by `PATOPRO_MODE=platform` in **frontend/.env** (as well as in backend/.env).
+
+- **Addresses:** `patopro.shezoni.com/<business>/…` opens that business's pages. `proxy.ts` reads the business from the address and passes it to the API.
+  - Every link and page change keeps the address: `components/ui/Link.tsx` and `lib/navigation.ts` replace `next/link` and Next's `useRouter`/`usePathname`.
+  - So do API calls and downloads (`lib/base.ts`).
+- **Each business stays separate in one browser:** its sign-in cookie lives under its own address, and so does what the browser remembers (user, branch, till cart, shop basket).
+- **The platform's own pages:** `/` (home with the packages, Biashara marked "Most popular"), `/pricing` and `/signup`. Sign-up goes: details with a live address check → SMS code → preparing → ready, with a link to the business.
+- **For a business:**
+  - **Package & payment page** (`/admin/billing`, menu: Administration): the packages, AzamPay/Snippe payment by USSD push, and the payment history.
+  - **Banner** in the last 7 days of a trial or package, during grace, and while read-only, with "Pay now".
+- **A business page opened without the business** (`/admin`) goes to the business used last in that browser, or to the platform home.
+- **Links the API builds** (shared invoices, QR codes, password reset, delivery tracking) use the business address.
+- **Own domains:** nothing changes. Same cookies, links, storage names and menu, and the platform pages answer 404.
+
+## Step 4: paying for packages, backend
 
 - **Gateways:**
   - **AzamPay** through the SHEZONI payment service (the same as for domains, hosting and SMS), using the `AZAMPAY_*` keys.
@@ -79,7 +95,7 @@ Platform-only code lives in `backend/app/Platform/` and `backend/database/migrat
   - **Every 5 minutes:** payments still waiting are checked with their gateway, and expire after 30 minutes.
   - **Daily at 09:00:** SMS reminders 7, 3 and 1 days before the end, on the last day, and once when the business becomes read-only.
 
-Not yet: the website pages (pricing, sign-up, the billing page), website addresses `/<business>/…`, and mobile phone sign-in.
+Not yet: mobile phone sign-in (step 5) and the Software Engineer's platform screens.
 
 ## Commands (platform mode)
 
@@ -106,7 +122,9 @@ Run the same create command again if a setup failed (for example the database di
    - the central database and its user;
    - one "business" database (for example `shezonic_ppbiz`) with its user. That user is then given every business database.
 2. **In DirectAdmin → Login Keys**, create a key that allows only `CMD_API_DATABASES`. Put it in `DIRECTADMIN_LOGIN_KEY`.
-3. **Copy the code:** `git clone … ~/platform`. In `backend/.env`, set `PATOPRO_MODE=platform`, the `PLATFORM_*` lines (see `.env.example`), and `DB_DATABASE` = the central database.
+3. **Copy the code:** `git clone … ~/platform`.
+   - In `backend/.env`: `PATOPRO_MODE=platform`, the `PLATFORM_*` lines (see `.env.example`), and `DB_DATABASE` = the central database.
+   - In `frontend/.env`: `PATOPRO_MODE=platform`, `API_URL`, `APP_URL=https://patopro.shezoni.com`.
 4. **Install:** `php artisan platform:install`, then `php artisan platform:template`.
 5. **Cron:** one line for the whole platform. `PHP_BINARY` makes the tasks it starts use the same PHP:
    `* * * * * cd /home/shezonic/platform/backend && PHP_BINARY=/home/shezonic/bin/php /home/shezonic/bin/php artisan schedule:run >> storage/logs/cron.log 2>&1`

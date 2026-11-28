@@ -1,4 +1,6 @@
 "use client";
+import { withBase } from "@/lib/base";
+import { useBase } from "@/lib/base-context";
 
 import { useRef, useState } from "react";
 import { Copy, Download, ExternalLink, Link2, Smartphone, Trash2, Upload } from "lucide-react";
@@ -163,6 +165,7 @@ function NewReleaseForm({ open, onClose, nextBuild, maxMb }: { open: boolean; on
 
 export default function MobileAppPage() {
   const t = useT();
+  const base = useBase();
   const q = useApi<ApiResponse<Overview>>("admin/mobile/app-releases");
   const data = q.data?.data;
   const releases = data?.releases ?? [];
@@ -210,7 +213,7 @@ export default function MobileAppPage() {
                 <div className="flex max-w-md items-center gap-2">
                   <input ref={linkRef} readOnly value={data.public_page} className="min-w-0 flex-1 rounded-md bg-ink-50 px-2 py-1.5 font-mono text-xs text-ink-700 ring-1 ring-ink-200" />
                   <Button size="sm" variant="secondary" icon={<Copy className="size-4" />} onClick={copyLink}>{t("Copy")}</Button>
-                  <a href="/app" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline"><ExternalLink className="size-4" />{t("Open")}</a>
+                  <a href={withBase("/app", base)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline"><ExternalLink className="size-4" />{t("Open")}</a>
                 </div>
               </div>
             </div>

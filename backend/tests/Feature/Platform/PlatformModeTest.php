@@ -45,6 +45,14 @@ class PlatformModeTest extends PlatformTestCase
         $this->getJson('/api/v1/public/settings?business=duka-a')->assertOk()->assertJsonPath('data.business_name', 'Duka A');
     }
 
+    public function test_links_the_api_builds_open_the_business_address(): void
+    {
+        app(BusinessManager::class)->run(Business::query()->where('slug', 'duka-a')->first(), function () {
+            $this->assertSame('https://patopro.test/duka-a', config('mauzo.frontend_url'));
+        });
+        $this->assertNotSame('https://patopro.test/duka-a', config('mauzo.frontend_url'));
+    }
+
     public function test_the_package_switches_modules_and_limits(): void
     {
         $manager = app(BusinessManager::class);

@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, LineChart, Truck } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import type { ApiResponse } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { date, money, qty } from "@/lib/format";

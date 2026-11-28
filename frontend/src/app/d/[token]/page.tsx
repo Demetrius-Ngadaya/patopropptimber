@@ -1,4 +1,5 @@
 "use client";
+import { useBase } from "@/lib/base-context";
 
 import { use, useState } from "react";
 import { CheckCircle2, Download, XCircle } from "lucide-react";
@@ -38,6 +39,7 @@ type PublicDocument = {
 /** The customer's copy of a quotation, proforma or invoice, opened from the link they were sent. */
 export default function PublicDocumentPage({ params }: { params: Promise<{ token: string }> }) {
   const t = useT();
+  const base = useBase();
   const { token } = use(params);
   const path = `public/documents/${token}`;
   const q = useApi<ApiResponse<PublicDocument>>(path, undefined, { keepPrevious: false });
@@ -62,7 +64,7 @@ export default function PublicDocumentPage({ params }: { params: Promise<{ token
         <Badge tone={STAGE_TONES[d.stage] ?? "neutral"}>{t(STAGE_LABELS[d.stage] ?? d.stage)}</Badge>
         <div className="flex items-center gap-2">
           <LanguageSwitch compact />
-          <a href={`/api/backend/${path}/pdf`}><Button variant="secondary" icon={<Download className="size-4" />}>{t("Download PDF")}</Button></a>
+          <a href={`${base}/api/backend/${path}/pdf`}><Button variant="secondary" icon={<Download className="size-4" />}>{t("Download PDF")}</Button></a>
         </div>
       </div>
 

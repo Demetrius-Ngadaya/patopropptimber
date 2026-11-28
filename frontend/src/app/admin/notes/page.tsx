@@ -1,4 +1,5 @@
 "use client";
+import { basePath } from "@/lib/base";
 
 import { useRef, useState } from "react";
 import { Bell, FileText, Paperclip, Pin, PinOff, Plus, Trash2, Users, X } from "lucide-react";
@@ -23,7 +24,7 @@ const COLORS: Record<string, string> = {
   pink: "bg-pink-50 ring-pink-200 dark:bg-pink-950/40", purple: "bg-violet-50 ring-violet-200 dark:bg-violet-950/40", gray: "bg-ink-50 ring-ink-200",
 };
 const SWATCH: Record<string, string> = { yellow: "bg-amber-300", green: "bg-emerald-400", blue: "bg-sky-400", pink: "bg-pink-400", purple: "bg-violet-400", gray: "bg-ink-300" };
-const fileUrl = (id: number) => `/api/backend/admin/notes/attachments/${id}`;
+const fileUrl = (id: number) => `${basePath()}/api/backend/admin/notes/attachments/${id}`;
 /** "2026-06-10T08:30:00+03:00" → "2026-06-10T08:30" in the browser's time, for <input type="datetime-local">. */
 const toLocalInput = (iso: string) => {
   const d = new Date(iso);

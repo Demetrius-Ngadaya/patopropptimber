@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { cn } from "@/lib/format";
 
 /** Link-style sub navigation for HR pages that group several record types. */

@@ -1,7 +1,8 @@
 "use client";
+import { scoped } from "@/lib/base";
 
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/lib/navigation";
 
 /**
  * Coming back to a list after opening one of its records puts the person where
@@ -30,7 +31,7 @@ function returning(pathname: string): boolean {
 
 const read = <T,>(key: string): T | undefined => {
   try {
-    const raw = window.sessionStorage.getItem(key);
+    const raw = window.sessionStorage.getItem(scoped(key));
     return raw === null ? undefined : (JSON.parse(raw) as T);
   } catch {
     return undefined;
@@ -38,7 +39,7 @@ const read = <T,>(key: string): T | undefined => {
 };
 const write = (key: string, value: unknown) => {
   try {
-    window.sessionStorage.setItem(key, JSON.stringify(value));
+    window.sessionStorage.setItem(scoped(key), JSON.stringify(value));
   } catch {
     /* storage full or blocked: the list simply starts fresh next time */
   }

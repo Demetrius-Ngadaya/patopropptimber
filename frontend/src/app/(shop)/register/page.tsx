@@ -1,8 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
+import { stripBase } from "@/lib/base";
+import { useBase } from "@/lib/base-context";
 import { toast } from "sonner";
 import { ApiError, authRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -15,6 +18,7 @@ import { useT } from "@/lib/i18n";
 function RegisterForm() {
   const t = useT();
   const router = useRouter();
+  const base = useBase();
   const params = useSearchParams();
   const { setUser, user } = useAuth();
   const { settings } = usePublicSettings();
@@ -32,8 +36,9 @@ function RegisterForm() {
       const res = await authRequest<{ message: string; data: { user: SessionUser } }>("register", { ...form, email: form.email || null });
       setUser(res.data.user);
       toast.success(res.message);
-      const next = params.get("next");
-      router.replace(next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/admin") ? next : "/");
+      const raw = params.get("next");
+      const next = raw && raw.startsWith("/") && !raw.startsWith("//") ? stripBase(raw, base) : null; // without "/<business>" on the platform
+      router.replace(next && !next.startsWith("/admin") ? next : "/");
     } catch (err) {
       setError(err);
       if (err instanceof ApiError && !Object.keys(err.errors).length) toast.error(err.message);

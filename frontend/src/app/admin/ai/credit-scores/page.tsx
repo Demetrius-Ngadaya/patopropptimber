@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useState } from "react";
 import type { ApiResponse } from "@/lib/api";
 import { cn, date, money } from "@/lib/format";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useCart, type ShopProduct } from "@/features/shop/cart";

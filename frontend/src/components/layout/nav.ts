@@ -7,7 +7,8 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 /** keywords: extra words the menu search should match (English; Swahili comes from the translated label). */
-export type NavItem = { href: string; label: string; icon: LucideIcon; perm: string[]; keywords?: string };
+/** platformOnly: shown only on the PatoPro platform (patopro.shezoni.com/<business>), e.g. paying for the package. */
+export type NavItem = { href: string; label: string; icon: LucideIcon; perm: string[]; keywords?: string; platformOnly?: boolean };
 export type NavGroup = { label: string; items: NavItem[] };
 
 /**
@@ -137,6 +138,7 @@ export const navigation: NavGroup[] = [
       { href: "/admin/mobile-app/users", label: "Mobile app users", icon: Smartphone, perm: ["mobile_app.manage"], keywords: "app installs phones simu watumiaji sign in tried never" },
       { href: "/admin/login-slides", label: "Pictures: login & shop", icon: Images, perm: ["login_slides.view"], keywords: "slides hero banner picha" },
       { href: "/admin/settings", label: "Settings", icon: Settings, perm: ["settings.view"], keywords: "tin vrn logo receipt company business delivery fee" },
+      { href: "/admin/billing", label: "Package & payment", icon: Crown, perm: ["settings.view"], platformOnly: true, keywords: "kifurushi malipo lipia subscription plan upgrade renew azampay" },
       { href: "/admin/system/modules", label: "System modules", icon: Blocks, perm: ["@developer"] },
       { href: "/admin/system/mobile", label: "Mobile app server", icon: Smartphone, perm: ["@developer"], keywords: "api url server address app" },
     ],

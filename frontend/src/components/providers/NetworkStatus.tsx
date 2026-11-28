@@ -1,4 +1,5 @@
 "use client";
+import { basePath } from "@/lib/base";
 
 import { useEffect, useRef, useState } from "react";
 import { Hourglass, WifiOff } from "lucide-react";
@@ -29,7 +30,7 @@ export function NetworkStatus() {
       const timer = setTimeout(() => ctrl.abort(), 20000);
       const started = Date.now();
       try {
-        const res = await fetch("/api/backend/health", { cache: "no-store", signal: ctrl.signal });
+        const res = await fetch(`${basePath()}/api/backend/health`, { cache: "no-store", signal: ctrl.signal });
         failures.current = 0;
         // The website answered: the internet works. A late or failed answer from the
         // system behind it means "slow / busy", not "offline".

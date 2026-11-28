@@ -1,4 +1,5 @@
 "use client";
+import { withBase } from "@/lib/base";
 
 import { useEffect, useState } from "react";
 import { CheckCircle2, Download, ShieldCheck, Smartphone, WifiOff, BellRing, RefreshCw } from "lucide-react";
@@ -21,7 +22,7 @@ export default function AppDownloadPage() {
   const [pageUrl, setPageUrl] = useState("");
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only known in the browser
-    setPageUrl(`${window.location.origin}/app`);
+    setPageUrl(`${window.location.origin}${withBase("/app")}`);
   }, []);
 
   const steps = [

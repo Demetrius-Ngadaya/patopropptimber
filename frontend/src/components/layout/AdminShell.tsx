@@ -1,13 +1,15 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "@/components/ui/Link";
+import { usePathname, useRouter } from "@/lib/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Building2, ChevronDown, KeyRound, LogOut, Menu, Store, UserRound, X } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/format";
 import { SkeletonShell } from "@/components/ui";
 import { navigation } from "./nav";
+import { useBase } from "@/lib/base-context";
+import { SubscriptionBanner } from "@/features/platform/SubscriptionBanner";
 import { focusMenuSearch, MenuSearch, useMenuShortcut } from "./MenuSearch";
 import { IdleTimeout } from "./IdleTimeout";
 import { LanguageSwitch, ThemeSwitch } from "./PreferenceSwitches";
@@ -95,6 +97,7 @@ function UserMenu() {
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const t = useT();
   const { user, loading, can } = useAuth();
+  const base = useBase();
   const businessName = useBusinessName();
   const pathname = usePathname();
   const router = useRouter();
@@ -146,8 +149,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, [loading, user, pathname, router]);
 
   const groups = useMemo(
-    () => navigation.map((g) => ({ ...g, items: g.items.filter((i) => can(i.perm)) })).filter((g) => g.items.length),
-    [can],
+    () => navigation.map((g) => ({ ...g, items: g.items.filter((i) => can(i.perm) && (!i.platformOnly || base !== "")) })).filter((g) => g.items.length),
+    [can, base],
   );
 
   if (loading || !user || user.type !== "staff") {
@@ -229,7 +232,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1500px] px-4 py-5 sm:px-6">{children}</main>
+      <main className="mx-auto w-full max-w-[1500px] px-4 py-5 sm:px-6">
+        {base && <SubscriptionBanner />}
+        {children}
+      </main>
       <footer className="no-print mx-auto w-full max-w-[1500px] px-4 pb-5 pt-2 text-center text-xs text-ink-400 sm:px-6">{copyrightLine()}</footer>
       <IdleTimeout />
       {Boolean(messages.data?.data.pending.length) && <PendingMessagesDialog key={messages.data!.data.pending.map((r) => r.id).join(",")} rows={messages.data!.data.pending} onDone={() => messages.refetch()} />}

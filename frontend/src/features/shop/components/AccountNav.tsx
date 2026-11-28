@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/ui/Link";
+import { usePathname } from "@/lib/navigation";
 import { cn } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 

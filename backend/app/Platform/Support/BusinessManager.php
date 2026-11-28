@@ -34,6 +34,7 @@ final class BusinessManager
             'local_root' => config('filesystems.disks.local.root'),
             'public_root' => config('filesystems.disks.public.root'),
             'public_url' => config('filesystems.disks.public.url'),
+            'frontend_url' => config('mauzo.frontend_url'),
         ];
     }
 
@@ -86,6 +87,9 @@ final class BusinessManager
             'filesystems.disks.local.root' => rtrim((string) $this->original['local_root'], '/').'/'.$folder,
             'filesystems.disks.public.root' => rtrim((string) $this->original['public_root'], '/').'/'.$folder,
             'filesystems.disks.public.url' => rtrim((string) $this->original['public_url'], '/').'/'.$folder,
+            // Links the API builds (shared invoices, product QR codes, password reset, delivery tracking)
+            // open the business's own address: patopro.shezoni.com/<slug>/…
+            'mauzo.frontend_url' => $business->url(),
         ]);
         $this->forgetResolved();
 
@@ -115,6 +119,7 @@ final class BusinessManager
             'filesystems.disks.local.root' => $this->original['local_root'],
             'filesystems.disks.public.root' => $this->original['public_root'],
             'filesystems.disks.public.url' => $this->original['public_url'],
+            'mauzo.frontend_url' => $this->original['frontend_url'],
         ]);
         DB::purge($name);
         $this->forgetResolved();

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { use, useState } from "react";
 import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Lock, MapPin, Phone, Undo2, Unlock, XCircle } from "lucide-react";
 import { api, type Paginated } from "@/lib/api";

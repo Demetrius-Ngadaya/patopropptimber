@@ -1,7 +1,8 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import type { ApiResponse, Paginated } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 import { useCart, type ShopProduct } from "@/features/shop/cart";

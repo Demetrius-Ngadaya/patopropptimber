@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useState } from "react";
 import { Bike } from "lucide-react";
 import { useAuth } from "@/lib/auth";

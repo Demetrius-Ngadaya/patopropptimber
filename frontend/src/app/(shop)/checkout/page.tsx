@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/ui/Link";
+import { useRouter } from "@/lib/navigation";
 import { useEffect, useState } from "react";
 import { Banknote, Bike, Smartphone, Store } from "lucide-react";
 import { isTzMobile } from "@/features/payments/types";

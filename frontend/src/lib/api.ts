@@ -3,6 +3,7 @@
  * (/api/backend/...) which attaches the httpOnly session cookie.
  */
 
+import { basePath, scoped } from "@/lib/base";
 import { visitorId } from "./visitor";
 
 export type ApiErrorBody = {
@@ -54,7 +55,7 @@ const BRANCH_KEY = "mz_branch";
 export function getSelectedBranch(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(BRANCH_KEY);
+    return window.localStorage.getItem(scoped(BRANCH_KEY));
   } catch {
     return null;
   }
@@ -62,8 +63,8 @@ export function getSelectedBranch(): string | null {
 
 export function setSelectedBranch(value: string | null) {
   try {
-    if (value) window.localStorage.setItem(BRANCH_KEY, value);
-    else window.localStorage.removeItem(BRANCH_KEY);
+    if (value) window.localStorage.setItem(scoped(BRANCH_KEY), value);
+    else window.localStorage.removeItem(scoped(BRANCH_KEY));
   } catch {
     /* private mode: branch falls back to the user's default */
   }
@@ -108,7 +109,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
   let res: Response;
   try {
-    res = await fetch(`/api/backend/${path.replace(/^\/+/, "")}${buildQuery(query)}`, {
+    res = await fetch(`${basePath()}/api/backend/${path.replace(/^\/+/, "")}${buildQuery(query)}`, {
       method,
       headers,
       body: payload,
@@ -154,7 +155,7 @@ export async function download(path: string, query?: RequestOptions["query"]): P
 
   let res: Response;
   try {
-    res = await fetch(`/api/backend/${path}${buildQuery(query)}`, { headers, credentials: "same-origin" });
+    res = await fetch(`${basePath()}/api/backend/${path}${buildQuery(query)}`, { headers, credentials: "same-origin" });
   } catch {
     throw new ApiError(0, {});
   }
@@ -177,7 +178,7 @@ export async function download(path: string, query?: RequestOptions["query"]): P
 export async function authRequest<T>(path: "login" | "logout" | "register" | "two-factor", body?: unknown): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`/api/auth/${path}`, {
+    res = await fetch(`${basePath()}/api/auth/${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
       body: body ? JSON.stringify(body) : undefined,

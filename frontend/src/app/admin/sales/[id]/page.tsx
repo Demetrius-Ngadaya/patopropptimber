@@ -1,6 +1,7 @@
 "use client";
+import { withBase } from "@/lib/base";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { use, useState } from "react";
 import { ArrowLeft, Ban, Printer, Send, Undo2 } from "lucide-react";
 import { api, type ApiResponse } from "@/lib/api";
@@ -124,7 +125,7 @@ export default function SaleDetailPage({ params }: { params: Promise<{ id: strin
         description={<span className="flex flex-wrap items-center gap-2">{dateTime(s.sold_at)} <StatusBadge status={s.status === "cancelled" ? "cancelled" : s.payment_status} /></span>}
         actions={
           <>
-            <Button variant="secondary" icon={<Printer className="size-4" />} onClick={() => window.open(`/receipt/${s.id}`, "_blank", "noopener,width=420,height=700")}>{t("Print")}</Button>
+            <Button variant="secondary" icon={<Printer className="size-4" />} onClick={() => window.open(withBase(`/receipt/${s.id}`), "_blank", "noopener,width=420,height=700")}>{t("Print")}</Button>
             <Can perm="sales.reprint"><Button variant="secondary" icon={<Send className="size-4" />} onClick={() => setSending(true)}>{t("Send receipt")}</Button></Can>
             {active && <Can perm="sales.return"><Button variant="secondary" icon={<Undo2 className="size-4" />} onClick={() => setReturning(true)}>{t("Return items")}</Button></Can>}
             {active && <Can perm="sales.cancel"><Button variant="danger" icon={<Ban className="size-4" />} onClick={() => setCancelling(true)}>{t("Cancel sale")}</Button></Can>}

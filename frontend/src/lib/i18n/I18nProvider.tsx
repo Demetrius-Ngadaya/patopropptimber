@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { INTL_LOCALE, LOCALE_COOKIE, type Locale } from "./config";
 import { translator, type TFunction } from "./translate";
 import { setFormatLocale } from "@/lib/format";

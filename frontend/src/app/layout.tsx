@@ -7,12 +7,16 @@ import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from "@/lib/i18n/config";
 import { THEME_COOKIE, themeBootScript, type ThemePreference } from "@/lib/theme/config";
 import { BRAND_STYLE_ID, brandCss, colorsFromSettings } from "@/lib/theme/palette";
 import { apiUrl } from "@/lib/server/backend";
+import { currentBusiness } from "@/lib/server/business";
+import { BASE_META } from "@/lib/base";
+import { BaseProvider } from "@/lib/base-context";
 import { BRAND } from "@/lib/brand";
 
 /** Admin-chosen colours, painted on the server so the first frame is already right. */
-async function brandStyle(): Promise<string> {
+async function brandStyle(business: string | null): Promise<string> {
   try {
-    const res = await fetch(apiUrl("public/settings"), {
+    // On the platform each business has its own colours (and its own cache entry).
+    const res = await fetch(apiUrl("public/settings") + (business ? `?business=${encodeURIComponent(business)}` : ""), {
       headers: { Accept: "application/json" },
       next: { revalidate: 60, tags: ["public-settings"] },
       signal: AbortSignal.timeout(2000),
@@ -47,18 +51,23 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const locale = isLocale(cookieLocale) ? cookieLocale : DEFAULT_LOCALE;
   const cookieTheme = store.get(THEME_COOKIE)?.value;
   const theme: ThemePreference = cookieTheme === "light" || cookieTheme === "dark" ? cookieTheme : "system";
-  const brand = await brandStyle();
+  const business = await currentBusiness();
+  const brand = await brandStyle(business);
 
   return (
     <html lang={locale} className={theme === "dark" ? "dark" : undefined} suppressHydrationWarning>
       <head>
+        {/* patopro.shezoni.com/<business>: links and API calls start with it (see lib/base.ts). */}
+        {business && <meta name={BASE_META} content={`/${business}`} />}
         {/* Applies a dark device theme before first paint (no white flash). */}
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         {/* Generated from validated #rrggbb values only (see palette.ts). */}
         <style id={BRAND_STYLE_ID} dangerouslySetInnerHTML={{ __html: brand }} />
       </head>
       <body className="min-h-dvh">
+        <BaseProvider base={business ? `/${business}` : ""}>
         <Providers locale={locale} theme={theme}>{children}</Providers>
+        </BaseProvider>
       </body>
     </html>
   );

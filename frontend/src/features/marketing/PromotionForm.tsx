@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/ui/Link";
+import { useRouter } from "@/lib/navigation";
 import { useState } from "react";
 import { ArrowLeft, Save, X } from "lucide-react";
 import { api, type ApiResponse } from "@/lib/api";

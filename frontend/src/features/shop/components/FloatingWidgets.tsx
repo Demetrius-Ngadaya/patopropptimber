@@ -1,6 +1,7 @@
 "use client";
+import { scoped } from "@/lib/base";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { MessageCircle, MessageSquareText, Phone, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { api, ApiError, type ApiResponse } from "@/lib/api";
@@ -92,7 +93,7 @@ const STORE = "pp_chat";
 
 function loadChat(): Message[] {
   try {
-    const raw = window.sessionStorage.getItem(STORE);
+    const raw = window.sessionStorage.getItem(scoped(STORE));
     const list = raw ? (JSON.parse(raw) as Message[]) : [];
     return Array.isArray(list) ? list.filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string").slice(-30) : [];
   } catch {
@@ -114,7 +115,7 @@ export function AssistantWidget() {
 
   useEffect(() => { setMessages(loadChat()); }, []);
   useEffect(() => {
-    try { window.sessionStorage.setItem(STORE, JSON.stringify(messages.filter((m) => !m.error).slice(-30))); } catch { /* storage unavailable */ }
+    try { window.sessionStorage.setItem(scoped(STORE), JSON.stringify(messages.filter((m) => !m.error).slice(-30))); } catch { /* storage unavailable */ }
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, busy]);
   useEffect(() => { if (open) setTimeout(() => inputRef.current?.focus(), 50); }, [open]);

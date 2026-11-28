@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { use, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Ban, BadgePercent, CheckCircle2, Copy, MapPinOff, Navigation, Phone, Radio, XCircle } from "lucide-react";
 import { toast } from "sonner";

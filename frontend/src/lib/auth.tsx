@@ -1,8 +1,9 @@
 "use client";
+import { scoped } from "@/lib/base";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { toast } from "sonner";
 import { api, authRequest, getSelectedBranch, setSelectedBranch, type ApiResponse } from "./api";
 import type { SessionUser } from "./types";
@@ -31,7 +32,7 @@ const USER_KEY = "patopro.session-user.v1";
 
 function recalledUser(): SessionUser | null {
   try {
-    const raw = window.localStorage.getItem(USER_KEY);
+    const raw = window.localStorage.getItem(scoped(USER_KEY));
     return raw ? (JSON.parse(raw) as SessionUser) : null;
   } catch {
     return null;
@@ -40,8 +41,8 @@ function recalledUser(): SessionUser | null {
 
 function rememberUser(user: SessionUser | null) {
   try {
-    if (user) window.localStorage.setItem(USER_KEY, JSON.stringify(user));
-    else window.localStorage.removeItem(USER_KEY);
+    if (user) window.localStorage.setItem(scoped(USER_KEY), JSON.stringify(user));
+    else window.localStorage.removeItem(scoped(USER_KEY));
   } catch {
     // Private mode: nothing is remembered; pages just wait for the session check.
   }

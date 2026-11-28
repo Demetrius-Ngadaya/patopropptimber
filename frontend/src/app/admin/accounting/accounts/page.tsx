@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useEffect, useMemo, useState } from "react";
 import { Lock, Pencil, Plus } from "lucide-react";
 import { api, type ApiResponse } from "@/lib/api";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { use, useState } from "react";
 import { ArrowLeft, ShoppingBasket } from "lucide-react";
 import { toast } from "sonner";

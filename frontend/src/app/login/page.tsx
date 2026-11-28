@@ -1,8 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
+import { stripBase } from "@/lib/base";
+import { useBase } from "@/lib/base-context";
 import { ArrowLeft, Eye, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError, authRequest } from "@/lib/api";
@@ -25,6 +28,7 @@ function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const { setUser } = useAuth();
+  const base = useBase();
   const { settings } = usePublicSettings();
   const { locale, setLocale } = useLocale();
   const { theme, setTheme } = useTheme();
@@ -47,7 +51,8 @@ function LoginForm() {
     if (Object.keys(patch).length) void api.put("auth/preferences", patch).catch(() => undefined);
     toast.success(message);
     const next = params.get("next");
-    const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+    // On the platform the address to return to starts with the business ("/duka-la-juma/admin/…").
+    const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? stripBase(next, base) : null;
     if (user.type === "staff") {
       router.replace(user.must_change_password ? "/admin/profile?first=1" : safeNext?.startsWith("/admin") ? safeNext : "/admin");
     } else {

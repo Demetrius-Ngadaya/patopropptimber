@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useState } from "react";
 import { useListState } from "@/lib/list-state";
 import { Plus, Trash2, Undo2, Zap } from "lucide-react";
