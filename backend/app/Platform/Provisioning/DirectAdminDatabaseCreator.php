@@ -25,6 +25,12 @@ class DirectAdminDatabaseCreator implements DatabaseCreator
             throw new RuntimeException("Database names must start with $prefix (set PLATFORM_BUSINESS_DB_PREFIX={$prefix}pp_).");
         }
 
+        // The user is named the same way: "shezonic_pp_template" is "pp_template" to DirectAdmin.
+        $user = (string) config('patopro.platform.business_database.username');
+        if (str_starts_with($user, $prefix)) {
+            $user = substr($user, strlen($prefix));
+        }
+
         $response = Http::withBasicAuth($c['username'], $c['login_key'])
             ->asForm()
             ->withOptions(['verify' => $c['verify_ssl']])
@@ -32,7 +38,7 @@ class DirectAdminDatabaseCreator implements DatabaseCreator
             ->post($c['url'].'/CMD_API_DATABASES', [
                 'action' => 'create',
                 'name' => substr($name, strlen($prefix)),
-                'userlist' => config('patopro.platform.business_database.username'),
+                'userlist' => $user,
             ]);
 
         parse_str(trim($response->body()), $out);

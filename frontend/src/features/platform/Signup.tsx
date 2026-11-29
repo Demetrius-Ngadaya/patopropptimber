@@ -104,14 +104,23 @@ export function Signup() {
     return () => clearInterval(timer);
   }, [signup]);
 
-  // While the business is being prepared, ask every few seconds.
-  const polling = useRef<ReturnType<typeof setInterval> | null>(null);
+  // While the business is being prepared, ask now and then: every 5 seconds for the
+  // first minute, then every 20 seconds (the server retries the setup by itself).
+  const polling = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (signup?.status !== "preparing") return;
-    polling.current = setInterval(() => {
-      api.get<ApiResponse<SignupStatus>>(`platform/signup/${signup.id}`).then((r) => { if (r.data.status !== "preparing") setSignup(r.data); }).catch(() => undefined);
-    }, 3000);
-    return () => { if (polling.current) clearInterval(polling.current); };
+    const started = Date.now();
+    let stopped = false;
+    const ask = () => {
+      api.get<ApiResponse<SignupStatus>>(`platform/signup/${signup.id}`)
+        .then((r) => { if (!stopped && r.data.status !== "preparing") setSignup(r.data); })
+        .catch(() => undefined)
+        .finally(() => {
+          if (!stopped) polling.current = setTimeout(ask, Date.now() - started < 60_000 ? 5000 : 20_000);
+        });
+    };
+    polling.current = setTimeout(ask, 5000);
+    return () => { stopped = true; if (polling.current) clearTimeout(polling.current); };
   }, [signup?.status, signup?.id]);
 
   useEffect(() => {
