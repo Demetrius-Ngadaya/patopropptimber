@@ -1,6 +1,8 @@
 <?php
 
+use App\Platform\Admin\AuthenticateAdmin;
 use App\Platform\Http\Controllers\BillingController;
+use App\Platform\Http\Controllers\Console;
 use App\Platform\Http\Controllers\PlansController;
 use App\Platform\Http\Controllers\PlatformWebhookController;
 use App\Platform\Http\Controllers\SignupController;
@@ -28,5 +30,47 @@ Route::prefix('platform')->name('platform.')->group(function () {
         Route::get('/', [BillingController::class, 'show'])->middleware('permission:settings.view')->name('show');
         Route::post('/pay', [BillingController::class, 'pay'])->middleware(['permission:settings.update', 'throttle:10,1'])->name('pay');
         Route::get('/payments/{number}', [BillingController::class, 'payment'])->middleware('permission:settings.view')->name('payment');
+    });
+
+    // The PatoPro Console (patopro.shezoni.com/console): SHEZONI staff only, with their own sign-in.
+    Route::prefix('console')->name('console.')->group(function () {
+        Route::post('/login', [Console\AuthController::class, 'login'])->middleware('throttle:10,15')->name('login');
+        Route::post('/login/verify', [Console\AuthController::class, 'verify'])->middleware('throttle:20,15')->name('login.verify');
+
+        Route::middleware([AuthenticateAdmin::class, 'throttle:240,1'])->group(function () {
+            Route::get('/me', [Console\AuthController::class, 'me'])->name('me');
+            Route::post('/logout', [Console\AuthController::class, 'logout'])->name('logout');
+            Route::put('/me/password', [Console\AuthController::class, 'password'])->middleware('throttle:10,15')->name('password');
+
+            Route::get('/dashboard', [Console\DashboardController::class, 'index'])->name('dashboard');
+
+            Route::get('/businesses', [Console\BusinessesController::class, 'index'])->name('businesses.index');
+            Route::get('/businesses/{business}', [Console\BusinessesController::class, 'show'])->whereNumber('business')->name('businesses.show');
+            Route::patch('/businesses/{business}', [Console\BusinessesController::class, 'update'])->whereNumber('business')->name('businesses.update');
+            Route::post('/businesses/{business}/extend', [Console\BusinessesController::class, 'extend'])->whereNumber('business')->name('businesses.extend');
+            Route::post('/businesses/{business}/plan', [Console\BusinessesController::class, 'changePlan'])->whereNumber('business')->name('businesses.plan');
+            Route::post('/businesses/{business}/suspend', [Console\BusinessesController::class, 'suspend'])->whereNumber('business')->name('businesses.suspend');
+            Route::post('/businesses/{business}/resume', [Console\BusinessesController::class, 'resume'])->whereNumber('business')->name('businesses.resume');
+            Route::post('/businesses/{business}/payments', [Console\BusinessesController::class, 'recordPayment'])->whereNumber('business')->name('businesses.payment');
+            Route::post('/businesses/{business}/setup', [Console\BusinessesController::class, 'retrySetup'])->whereNumber('business')->name('businesses.setup');
+            Route::post('/businesses/{business}/message', [Console\BusinessesController::class, 'message'])->whereNumber('business')->middleware('throttle:20,10')->name('businesses.message');
+
+            Route::get('/payments', [Console\PaymentsController::class, 'index'])->name('payments.index');
+            Route::post('/payments/{payment}/check', [Console\PaymentsController::class, 'check'])->whereNumber('payment')->name('payments.check');
+
+            Route::get('/plans', [Console\PlansController::class, 'index'])->name('plans.index');
+            Route::get('/settings', [Console\SettingsController::class, 'show'])->name('settings');
+            Route::get('/activity', [Console\ActivityController::class, 'index'])->name('activity');
+
+            // Owners only: packages, payment settings and Console staff.
+            Route::middleware(AuthenticateAdmin::class.':owner')->group(function () {
+                Route::post('/plans', [Console\PlansController::class, 'store'])->name('plans.store');
+                Route::put('/plans/{plan}', [Console\PlansController::class, 'update'])->whereNumber('plan')->name('plans.update');
+                Route::put('/settings/billing', [Console\SettingsController::class, 'billing'])->name('settings.billing');
+                Route::get('/admins', [Console\AdminsController::class, 'index'])->name('admins.index');
+                Route::post('/admins', [Console\AdminsController::class, 'store'])->name('admins.store');
+                Route::patch('/admins/{admin}', [Console\AdminsController::class, 'update'])->whereNumber('admin')->name('admins.update');
+            });
+        });
     });
 });

@@ -62,7 +62,7 @@ return [
             'terms', 'privacy', 'static', 'assets', 'storage', 'public', 'images', 'img', 'css', 'js', '_next', 'next',
             'shop', 'duka', 'platform', 'patopro', 'shezoni', 'www', 'mail', 'email', 'sms', 'status', 'health', 'up',
             'dashboard', 'account', 'billing', 'pay', 'lipa', 'payments', 'webhook', 'webhooks', 'j', 'join', 'qr',
-            'download', 'install', 'manifest', 'robots', 'sitemap', 'favicon', 'sw', 'offline',
+            'download', 'install', 'manifest', 'robots', 'sitemap', 'favicon', 'sw', 'offline', 'console', 'engineer',
         ],
 
         /*
@@ -128,6 +128,17 @@ return [
             'grace_days' => (int) env('PLATFORM_GRACE_DAYS', 5),
             'keep_days' => (int) env('PLATFORM_KEEP_DAYS', 180),
             'warn_days' => [7, 3, 1, 0],
+        ],
+
+        /*
+        | The PatoPro Console (patopro.shezoni.com/console): SHEZONI staff managing
+        | businesses, packages and payments. Sign-in is email + password, then a
+        | 6-digit code by SMS and email (two_step). First login: php artisan platform:admin:create
+        */
+        'console' => [
+            'two_step' => (bool) env('PLATFORM_CONSOLE_TWO_STEP', true),
+            'session_hours' => (int) env('PLATFORM_CONSOLE_SESSION_HOURS', 12),
+            'code_minutes' => 10,
         ],
     ],
 ];

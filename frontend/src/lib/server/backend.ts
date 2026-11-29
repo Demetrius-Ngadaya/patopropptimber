@@ -9,6 +9,8 @@ import { NextResponse } from "next/server";
  */
 export const TOKEN_COOKIE = "mz_token";
 export const TYPE_COOKIE = "mz_type"; // "staff" | "customer" (used by proxy.ts for redirects)
+/** The PatoPro Console sign-in (SHEZONI staff), separate from any business sign-in. */
+export const CONSOLE_COOKIE = "pp_console";
 
 export function apiUrl(path: string): string {
   const base = (process.env.API_URL ?? "http://127.0.0.1:8000/api/v1").replace(/\/+$/, "");

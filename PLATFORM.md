@@ -95,7 +95,32 @@ One website build serves both kinds of install. The platform is switched on by `
   - **Every 5 minutes:** payments still waiting are checked with their gateway, and expire after 30 minutes.
   - **Daily at 09:00:** SMS reminders 7, 3 and 1 days before the end, on the last day, and once when the business becomes read-only.
 
-Not yet: mobile phone sign-in (step 5) and the Software Engineer's platform screens.
+Not yet: mobile phone sign-in (step 5).
+
+## The PatoPro Console (patopro.shezoni.com/console)
+
+The Software Engineer's own screens. It has its own sign-in, separate from every business, and only works in platform mode. It uses its own cookie, `pp_console`, and its own tables: `platform_admins`, `platform_admin_tokens` and `platform_audit`.
+
+- **Sign-in:** email and password, then a 6-digit code by SMS (when a phone is set) and email. The sign-in lasts 12 hours (`PLATFORM_CONSOLE_SESSION_HOURS`).
+  - If neither SMS nor email works, set `PLATFORM_CONSOLE_TWO_STEP=false` for a while.
+  - First user: `php artisan platform:admin:create --name="…" --email=… --phone=…` (the password is asked for).
+  - Forgotten password: `php artisan platform:admin:password you@shezoni.com`.
+- **Dashboard:** businesses by state, money received, monthly recurring income, trials ending, overdue businesses and setup problems.
+- **Businesses:** search and filter. For one business you can:
+  - give free days;
+  - change the package;
+  - record a cash or bank payment (it extends the package and sends an SMS receipt);
+  - suspend and resume;
+  - retry a failed setup;
+  - message the owner;
+  - edit the contact details.
+
+  Its page also shows use against the package limits, read from the business's own database.
+- **Payments:** every payment, with filters, and **Check now** for one that is still waiting.
+- **Packages** (owners): prices, trial days, limits, what is included, "Most popular" (only one package), sold or hidden.
+- **Settings:** the payment gateways (owners), whether SMS and email are working, and your own password.
+- **Console users** (owners): add SHEZONI staff as *staff* (businesses and payments) or *owner* (everything).
+- **Activity:** every sign-in and change, with who made it.
 
 ## Commands (platform mode)
 
@@ -108,6 +133,8 @@ php artisan platform:list                         # businesses, package, state, 
 php artisan platform:billing                      # which payment gateways are offered
 php artisan platform:pay <business> --cycle=…     # record a cash/bank payment
 php artisan platform:reminders --dry-run          # see which reminders would go out today
+php artisan platform:admin:create --email=…       # a PatoPro Console sign-in (first one: owner)
+php artisan platform:admin:password <email>       # new Console password / switch a Console user back on
 php artisan platform:migrate                      # central + every business (deploy.sh runs this)
 php artisan platform:run schedule:run             # scheduled tasks for every business (the one cron line)
 php artisan platform:run cache:clear --business=duka-la-juma

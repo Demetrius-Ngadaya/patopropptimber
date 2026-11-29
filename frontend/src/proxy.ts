@@ -13,6 +13,7 @@ import { NextResponse, type NextRequest } from "next/server";
  *      which business through the x-business header.
  *    - /, /pricing, /signup  are the platform's own pages.
  *    - a business page without a business (/admin…) goes back to the business used last.
+ *    - /console/*  the PatoPro Console for SHEZONI staff, with its own sign-in (pp_console).
  *    On a business's own domain (single mode) none of this applies.
  */
 
@@ -30,7 +31,7 @@ const NOT_A_BUSINESS = new Set([
   "help", "msaada", "support", "docs", "blog", "about", "contact", "terms", "privacy", "static", "assets",
   "storage", "public", "img", "css", "js", "next", "shop", "duka", "patopro", "shezoni", "www", "mail", "email",
   "sms", "status", "health", "up", "dashboard", "billing", "pay", "lipa", "payments", "webhook", "webhooks",
-  "join", "download", "install", "manifest", "robots", "sitemap", "favicon", "sw", "offline",
+  "join", "download", "install", "manifest", "robots", "sitemap", "favicon", "sw", "offline", "console", "engineer",
 ]);
 
 /** Pages that belong to a business: on the platform they need one. */
@@ -67,6 +68,20 @@ export function proxy(req: NextRequest) {
   if (!PLATFORM) return protect(req, pathname, "") ?? NextResponse.next();
 
   const first = pathname.split("/")[1] ?? "";
+
+  // The PatoPro Console: its own sign-in, nothing to do with any business.
+  if (first === "console") {
+    const signedIn = Boolean(req.cookies.get("pp_console")?.value);
+    if (pathname === "/console/login") {
+      return signedIn ? NextResponse.redirect(new URL("/console", req.url)) : NextResponse.next();
+    }
+    if (!signedIn) {
+      const url = new URL("/console/login", req.url);
+      url.search = pathname === "/console" ? "" : `?next=${encodeURIComponent(pathname + search)}`;
+      return NextResponse.redirect(url);
+    }
+    return NextResponse.next();
+  }
 
   // patopro.shezoni.com/<business>/…
   if (SLUG.test(first) && !NOT_A_BUSINESS.has(first)) {

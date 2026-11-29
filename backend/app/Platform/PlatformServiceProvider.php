@@ -5,8 +5,10 @@ namespace App\Platform;
 use App\Models\Catalog\Product;
 use App\Models\Core\Branch;
 use App\Models\Core\User;
+use App\Platform\Console\AdminPasswordCommand;
 use App\Platform\Console\BillingSettingsCommand;
 use App\Platform\Console\CheckPaymentsCommand;
+use App\Platform\Console\CreateAdminCommand;
 use App\Platform\Console\CreateBusinessCommand;
 use App\Platform\Console\InstallPlatformCommand;
 use App\Platform\Console\ListBusinessesCommand;
@@ -59,6 +61,8 @@ class PlatformServiceProvider extends ServiceProvider
                 CheckPaymentsCommand::class,
                 RecordPaymentCommand::class,
                 SendRemindersCommand::class,
+                CreateAdminCommand::class,
+                AdminPasswordCommand::class,
             ]);
             $this->chooseBusinessForCommand();
         }
