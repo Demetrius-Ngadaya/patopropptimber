@@ -150,7 +150,7 @@ class ConsoleTest extends PlatformTestCase
         $this->putJson("/api/v1/platform/console/plans/{$plan->id}", $payload, $staff)->assertStatus(403)->assertJsonPath('code', 'OWNER_ONLY');
 
         $this->putJson("/api/v1/platform/console/plans/{$plan->id}", $payload, $owner)->assertOk()
-            ->assertJsonPath('data.price_monthly', 60000.0)
+            ->assertJsonPath('data.price_monthly', 60000)
             ->assertJsonPath('data.limits.products', null);
         // Only one package is "Most popular".
         $this->assertSame(['professional'], Plan::query()->where('is_recommended', true)->pluck('code')->all());
