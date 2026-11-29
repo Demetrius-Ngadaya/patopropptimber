@@ -110,6 +110,60 @@ class PlatformSignupTest extends PlatformTestCase
         $this->assertMatchesRegularExpression('/^\d{6}$/', $code);
     }
 
+    /** Text of the emails sent so far (the "array" mailer keeps them). */
+    private function emails(): array
+    {
+        return app('mailer')->getSymfonyTransport()->messages()
+            ->map(fn ($sent) => $sent->getOriginalMessage())
+            ->map(fn ($m) => ['to' => $m->getTo()[0]->getAddress(), 'subject' => $m->getSubject(), 'text' => (string) $m->getTextBody()])
+            ->all();
+    }
+
+    public function test_the_code_also_goes_by_email_when_one_is_given(): void
+    {
+        $start = $this->postJson('/api/v1/platform/signup', $this->details())->assertCreated()
+            ->assertJsonPath('data.sent_via', ['sms', 'email'])
+            ->assertJsonPath('data.email', 'ju***@example.com');
+        $this->assertStringContainsString('ju***@example.com', $start->json('message'));
+
+        $emails = $this->emails();
+        $this->assertCount(1, $emails);
+        $this->assertSame('juma@example.com', $emails[0]['to']);
+        preg_match('/\b(\d{6})\b/', $emails[0]['text'], $m);
+        $this->assertSame($this->smsCode(), $m[1]); // the same code by both ways
+    }
+
+    public function test_when_sms_is_down_the_code_goes_by_email(): void
+    {
+        $this->app['env'] = 'production';
+        config(['mauzo.sms.enabled' => false]);
+
+        $start = $this->postJson('/api/v1/platform/signup', $this->details())->assertCreated()
+            ->assertJsonPath('data.sent_via', ['email'])
+            ->assertJsonMissingPath('data.debug_code');
+        $id = $start->json('data.id');
+
+        preg_match('/\b(\d{6})\b/', $this->emails()[0]['text'], $m);
+        $this->postJson("/api/v1/platform/signup/$id/verify", ['code' => $m[1]])->assertOk()->assertJsonPath('data.status', 'ready');
+
+        // The welcome came by email too.
+        $this->assertCount(2, $this->emails());
+        $this->assertStringContainsString('https://patopro.test/duka-la-juma', $this->emails()[1]['text']);
+    }
+
+    public function test_when_sms_is_down_and_there_is_no_email_the_owner_is_asked_for_one(): void
+    {
+        $this->app['env'] = 'production';
+        config(['mauzo.sms.enabled' => false]);
+
+        $this->postJson('/api/v1/platform/signup', $this->details(['email' => null]))->assertStatus(503)
+            ->assertJsonPath('code', 'SMS_UNAVAILABLE');
+        $this->assertSame(0, Signup::query()->count()); // nothing was sent: the attempt does not count
+
+        // With an email added, the same registration goes through.
+        $this->postJson('/api/v1/platform/signup', $this->details())->assertCreated()->assertJsonPath('data.sent_via', ['email']);
+    }
+
     public function test_a_new_code_needs_a_short_wait(): void
     {
         $id = $this->postJson('/api/v1/platform/signup', $this->details())->assertCreated()->json('data.id');

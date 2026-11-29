@@ -46,7 +46,7 @@ class SignupController extends Controller
 
         ['signup' => $signup, 'debug_code' => $code] = $this->signups->start($data, $request->ip());
 
-        return response()->json(['success' => true, 'message' => __('We sent a code by SMS to :phone.', ['phone' => $signup->maskedPhone()]), 'data' => $this->signups->status($signup) + array_filter(['debug_code' => $code])], 201);
+        return response()->json(['success' => true, 'message' => $this->signups->sentMessage($signup), 'data' => $this->signups->status($signup) + array_filter(['debug_code' => $code])], 201);
     }
 
     /** POST platform/signup/{signup}/resend */
@@ -54,7 +54,7 @@ class SignupController extends Controller
     {
         ['debug_code' => $code] = $this->signups->resend($signup);
 
-        return response()->json(['success' => true, 'message' => __('A new code is on its way.'), 'data' => $this->signups->status($signup->refresh()) + array_filter(['debug_code' => $code])]);
+        return response()->json(['success' => true, 'message' => $this->signups->sentMessage($signup->refresh()), 'data' => $this->signups->status($signup->refresh()) + array_filter(['debug_code' => $code])]);
     }
 
     /** POST platform/signup/{signup}/verify {code} */

@@ -15,6 +15,8 @@ import type { PlansData } from "./types";
 type SignupStatus = {
   id: string;
   phone: string;
+  email?: string | null;
+  sent_via?: ("sms" | "email")[];
   verified: boolean;
   expires_at: string;
   resend_after: number;
@@ -23,6 +25,18 @@ type SignupStatus = {
   business: { slug: string; name: string; url: string; login_url: string; trial_ends_at: string | null } | null;
   debug_code?: string;
 };
+
+/** Where the code went: SMS, email or both. */
+function codeSentText(s: SignupStatus, t: ReturnType<typeof useT>): string {
+  const via = s.sent_via ?? ["sms"];
+  if (via.includes("sms") && via.includes("email") && s.email) {
+    return t("A 6-digit code was sent by SMS to {phone} and by email to {email}. It expires in 10 minutes.", { phone: s.phone, email: s.email });
+  }
+  if (via.includes("email") && s.email) {
+    return t("The SMS service is not available right now, so a 6-digit code was sent by email to {email}. It expires in 10 minutes.", { email: s.email });
+  }
+  return t("A 6-digit code was sent by SMS to {phone}. It expires in 10 minutes.", { phone: s.phone });
+}
 
 type AddressCheck = { slug: string; available: boolean; message: string | null; url: string; suggestions: string[] };
 
@@ -120,6 +134,12 @@ export function Signup() {
         for (const [k, v] of Object.entries(err.errors)) fieldErrors[k] = v[0];
         if (err.code === "SLUG_UNAVAILABLE") fieldErrors.slug = err.message;
         if (err.code === "BAD_PHONE" || err.code === "PHONE_LIMIT") fieldErrors.phone = err.message;
+        // SMS is down and no email was given: ask for one, the code goes there instead.
+        if (err.code === "SMS_UNAVAILABLE") {
+          fieldErrors.email = err.message;
+          fieldErrors.form = err.message;
+          window.setTimeout(() => document.querySelector<HTMLInputElement>('input[type="email"]')?.focus(), 0);
+        }
         setErrors(Object.keys(fieldErrors).length ? fieldErrors : { form: err.message });
       } else setErrors({ form: t("Something went wrong. Please try again.") });
     } finally {
@@ -223,7 +243,7 @@ export function Signup() {
 </Field>
             </div>
 
-            <Field label={t("Email (optional)")} error={errors.email}>
+            <Field label={t("Email (optional)")} error={errors.email} hint={t("We send the code here too, in case the SMS does not arrive.")}>
 {(p) => (<>
               <Input {...p} type="email" value={form.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" />
 </>)}
@@ -283,7 +303,7 @@ export function Signup() {
               <MessageSquareText className="mt-1 size-6 shrink-0 text-brand-600" />
               <div>
                 <h1 className="text-xl font-bold text-ink-900 dark:text-white">{t("Enter the code we sent")}</h1>
-                <p className="mt-1 text-sm text-ink-600 dark:text-ink-300">{t("A 6-digit code was sent by SMS to {phone}. It expires in 10 minutes.", { phone: signup.phone })}</p>
+                <p className="mt-1 text-sm text-ink-600 dark:text-ink-300">{codeSentText(signup, t)}</p>
               </div>
             </div>
             {signup.debug_code && (

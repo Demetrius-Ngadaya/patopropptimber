@@ -4,6 +4,7 @@ namespace App\Platform\Console;
 
 use App\Platform\Models\Business;
 use App\Platform\Support\BusinessManager;
+use App\Platform\Support\PlatformMail;
 use App\Platform\Support\PlatformSms;
 use App\Platform\Support\SubscriptionState;
 use Illuminate\Console\Command;
@@ -19,7 +20,7 @@ class SendRemindersCommand extends Command
 
     protected $description = 'SMS owners whose package is about to end or has ended';
 
-    public function handle(PlatformSms $sms): int
+    public function handle(PlatformSms $sms, PlatformMail $mail): int
     {
         if (! BusinessManager::platformMode()) {
             return self::SUCCESS;
@@ -63,7 +64,10 @@ class SendRemindersCommand extends Command
 
                 continue;
             }
-            if ($sms->send($business->phone, $message)) {
+            // SMS, and email too when the business has one (either is enough to count as reminded)
+            $bySms = $sms->send($business->phone, $message);
+            $byMail = $mail->send($business->email, __('PatoPro subscription: :name', ['name' => $business->name]), $message."\n\nSHEZONI PatoPro");
+            if ($bySms || $byMail) {
                 $meta['reminded'] = array_slice(array_merge($reminded, [$key]), -20);
                 $business->forceFill(['meta' => $meta])->save();
                 $sent++;

@@ -2,6 +2,7 @@
 
 namespace App\Platform\Models;
 
+use App\Platform\Support\PlatformMail;
 use App\Platform\Support\PlatformSms;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -76,11 +77,13 @@ class Signup extends Model
         if ($this->data['welcomed'] ?? false) {
             return;
         }
-        app(PlatformSms::class)->send($this->phone, __('Welcome to PatoPro! :name is ready: :url Sign in with your phone number and password. Free trial until :date.', [
+        $words = [
             'name' => $business->name,
             'url' => $business->url(),
             'date' => $business->trial_ends_at?->format('d/m/Y'),
-        ]));
+        ];
+        app(PlatformSms::class)->send($this->phone, __('Welcome to PatoPro! :name is ready: :url Sign in with your phone number and password. Free trial until :date.', $words));
+        app(PlatformMail::class)->send($this->data['email'] ?? null, __('Welcome to PatoPro: :name is ready', $words), __("Welcome to PatoPro!\n\n:name is ready at :url\n\nSign in with your phone number and the password you chose. Your free trial runs until :date.\n\nSHEZONI PatoPro", $words));
         $this->update(['data' => array_merge($this->data, ['welcomed' => true])]);
     }
 }

@@ -3454,4 +3454,7 @@ export const sw: Record<string, string> = {
   "Unlimited products": "Bidhaa bila kikomo",
   "{n} SMS / month": "SMS {n} kwa mwezi",
   "Free trial": "Majaribio ya bure",
+  "We send the code here too, in case the SMS does not arrive.": "Tutatuma namba ya uthibitisho hapa pia, endapo SMS haitafika.",
+  "A 6-digit code was sent by SMS to {phone} and by email to {email}. It expires in 10 minutes.": "Namba ya tarakimu 6 imetumwa kwa SMS kwenda {phone} na kwa barua pepe kwenda {email}. Itaisha baada ya dakika 10.",
+  "The SMS service is not available right now, so a 6-digit code was sent by email to {email}. It expires in 10 minutes.": "Huduma ya SMS haipatikani kwa sasa, kwa hiyo namba ya tarakimu 6 imetumwa kwa barua pepe kwenda {email}. Itaisha baada ya dakika 10.",
 };

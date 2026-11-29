@@ -3,7 +3,7 @@
  * (/api/backend/...) which attaches the httpOnly session cookie.
  */
 
-import { basePath, scoped } from "@/lib/base";
+import { basePath, onPlatformHome, scoped } from "@/lib/base";
 import { visitorId } from "./visitor";
 
 export type ApiErrorBody = {
@@ -88,8 +88,17 @@ export function buildQuery(query?: RequestOptions["query"]): string {
   return s ? `?${s}` : "";
 }
 
+/** On the platform's own pages only the platform API (and health) has someone to answer. */
+function platformOnly(path: string): boolean {
+  return /^\/*(platform\/|health\b)/.test(path);
+}
+
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, query, signal } = options;
+  if (onPlatformHome() && !platformOnly(path)) {
+    // No business here: answer "not found" without asking the server (no 400s in the console).
+    throw new ApiError(404, { code: "NO_BUSINESS" });
+  }
   const headers: Record<string, string> = {
     Accept: "application/json",
     "X-Requested-With": "XMLHttpRequest",

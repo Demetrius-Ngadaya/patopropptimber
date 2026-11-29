@@ -21,6 +21,7 @@ class SignupService
 {
     public function __construct(
         private readonly PlatformSms $sms,
+        private readonly PlatformMail $mail,
         private readonly BusinessProvisioner $provisioner,
     ) {}
 
@@ -166,6 +167,8 @@ class SignupService
         return [
             'id' => $signup->id,
             'phone' => $signup->maskedPhone(),
+            'email' => PlatformMail::mask($signup->data['email'] ?? null),
+            'sent_via' => $signup->data['sent_via'] ?? ['sms'],
             'verified' => (bool) $signup->verified_at,
             'expires_at' => $signup->expires_at->toIso8601String(),
             'resend_after' => max(0, (int) config('patopro.platform.signup.resend_seconds') - (int) $signup->code_sent_at->diffInSeconds(now(), true)),
@@ -194,21 +197,55 @@ class SignupService
         }
     }
 
-    /** Returns the code itself only where SMS is off and the app is not in production (testing on a PC). */
+    /** Where the last code went, in words for the sign-up page. */
+    public function sentMessage(Signup $signup): string
+    {
+        $via = $signup->data['sent_via'] ?? ['sms'];
+        $phone = $signup->maskedPhone();
+        $email = PlatformMail::mask($signup->data['email'] ?? null);
+
+        return match (true) {
+            in_array('sms', $via, true) && in_array('email', $via, true) => __('We sent a code by SMS to :phone and by email to :email.', ['phone' => $phone, 'email' => $email]),
+            in_array('email', $via, true) => __('The SMS service is not available right now, so we sent the code by email to :email.', ['email' => $email]),
+            default => __('We sent a code by SMS to :phone.', ['phone' => $phone]),
+        };
+    }
+
+    /**
+     * Sends the code by SMS and, when the owner gave one, also by email, so either
+     * reaches them. Returns the code itself only on a test server where SMS did not go.
+     */
     private function sendCode(Signup $signup, string $code): ?string
     {
-        $sent = $this->sms->send($signup->phone, __('PatoPro: your confirmation code is :code. It expires in :minutes minutes. Do not share it.', [
-            'code' => $code,
-            'minutes' => (int) $this->cfg('code_minutes'),
-        ]));
-        if ($sent) {
-            return null;
+        $minutes = (int) $this->cfg('code_minutes');
+        $email = $signup->data['email'] ?? null;
+        $via = [];
+
+        if ($this->sms->send($signup->phone, __('PatoPro: your confirmation code is :code. It expires in :minutes minutes. Do not share it.', ['code' => $code, 'minutes' => $minutes]))) {
+            $via[] = 'sms';
         }
-        if (! app()->isProduction()) {
-            return $code;
+        if ($email && $this->mail->send($email, __('PatoPro confirmation code: :code', ['code' => $code]), __("Hello :name,\n\nYour PatoPro confirmation code is :code. It expires in :minutes minutes.\n\nType it on the registration page to create :business. Do not share this code with anyone.\n\nIf you did not register on PatoPro, ignore this email.\n\nSHEZONI PatoPro", [
+            'name' => $signup->data['owner_name'] ?? '',
+            'code' => $code,
+            'minutes' => $minutes,
+            'business' => $signup->data['business_name'] ?? 'your business',
+        ]))) {
+            $via[] = 'email';
         }
 
-        throw new BusinessException(__('We could not send the SMS code right now. Please try again in a few minutes.'), 'SMS_FAILED', 503);
+        $signup->update(['data' => array_merge($signup->data, ['sent_via' => $via])]);
+
+        if (! app()->isProduction() && ! in_array('sms', $via, true)) {
+            return $code; // testing on a PC: show the code on the page
+        }
+        if ($via) {
+            return null;
+        }
+        if (! $email) {
+            throw new BusinessException(__('The SMS service is not available right now. Enter your email address and we will send the code there instead.'), 'SMS_UNAVAILABLE', 503);
+        }
+
+        throw new BusinessException(__('We could not send the code by SMS or email right now. Please try again in a few minutes.'), 'CODE_NOT_SENT', 503);
     }
 
     private static function newCode(): string

@@ -7,8 +7,8 @@ import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from "@/lib/i18n/config";
 import { THEME_COOKIE, themeBootScript, type ThemePreference } from "@/lib/theme/config";
 import { BRAND_STYLE_ID, brandCss, colorsFromSettings } from "@/lib/theme/palette";
 import { apiUrl } from "@/lib/server/backend";
-import { currentBusiness } from "@/lib/server/business";
-import { BASE_META } from "@/lib/base";
+import { currentBusiness, platformMode } from "@/lib/server/business";
+import { BASE_META, PLATFORM_META } from "@/lib/base";
 import { BaseProvider } from "@/lib/base-context";
 import { BRAND } from "@/lib/brand";
 
@@ -52,13 +52,16 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const cookieTheme = store.get(THEME_COOKIE)?.value;
   const theme: ThemePreference = cookieTheme === "light" || cookieTheme === "dark" ? cookieTheme : "system";
   const business = await currentBusiness();
-  const brand = await brandStyle(business);
+  const platformHome = platformMode() && !business;
+  // The platform's own pages have no business colours to fetch.
+  const brand = platformHome ? "" : await brandStyle(business);
 
   return (
     <html lang={locale} className={theme === "dark" ? "dark" : undefined} suppressHydrationWarning>
       <head>
         {/* patopro.shezoni.com/<business>: links and API calls start with it (see lib/base.ts). */}
         {business && <meta name={BASE_META} content={`/${business}`} />}
+        {platformHome && <meta name={PLATFORM_META} content="1" />}
         {/* Applies a dark device theme before first paint (no white flash). */}
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         {/* Generated from validated #rrggbb values only (see palette.ts). */}

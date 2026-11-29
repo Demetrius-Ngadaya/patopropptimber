@@ -1615,5 +1615,14 @@
     "PatoPro: the :kind of :name ends today. You have :grace extra days; pay to keep selling: :url": "PatoPro: :name, muda wa :kind unaisha leo. Una siku :grace za ziada; lipia ili kuendelea kuuza: :url",
     "PatoPro: the :kind of :name ends in :days day(s), on :date. Pay to continue without interruption: :url": "PatoPro: :name, muda wa :kind unaisha baada ya siku :days (:date). Lipia ili kuendelea bila kukatizwa: :url",
     "PatoPro: :name can now only view its records. Your data is safe. Pay to continue selling: :url": "PatoPro: :name sasa inaweza kuangalia taarifa tu. Taarifa zako ziko salama. Lipia ili kuendelea kuuza: :url",
-    "Use an Airtel, Mixx by Yas (Tigo) or HaloPesa number to pay. M-Pesa is not available yet.": "Tumia namba ya Airtel, Mixx by Yas (Tigo) au HaloPesa kulipa. M-Pesa bado haipatikani."
+    "Use an Airtel, Mixx by Yas (Tigo) or HaloPesa number to pay. M-Pesa is not available yet.": "Tumia namba ya Airtel, Mixx by Yas (Tigo) au HaloPesa kulipa. M-Pesa bado haipatikani.",
+    "We sent a code by SMS to :phone and by email to :email.": "Tumetuma namba ya uthibitisho kwa SMS kwenda :phone na kwa barua pepe kwenda :email.",
+    "The SMS service is not available right now, so we sent the code by email to :email.": "Huduma ya SMS haipatikani kwa sasa, kwa hiyo tumetuma namba ya uthibitisho kwa barua pepe kwenda :email.",
+    "PatoPro confirmation code: :code": "Namba ya uthibitisho ya PatoPro: :code",
+    "Hello :name,\n\nYour PatoPro confirmation code is :code. It expires in :minutes minutes.\n\nType it on the registration page to create :business. Do not share this code with anyone.\n\nIf you did not register on PatoPro, ignore this email.\n\nSHEZONI PatoPro": "Habari :name,\n\nNamba yako ya uthibitisho ya PatoPro ni :code. Itaisha baada ya dakika :minutes.\n\nIandike kwenye ukurasa wa usajili ili kufungua :business. Usimpe mtu yeyote namba hii.\n\nKama hukujisajili PatoPro, puuza barua pepe hii.\n\nSHEZONI PatoPro",
+    "The SMS service is not available right now. Enter your email address and we will send the code there instead.": "Huduma ya SMS haipatikani kwa sasa. Andika barua pepe yako na tutakutumia namba ya uthibitisho huko.",
+    "We could not send the code by SMS or email right now. Please try again in a few minutes.": "Hatukuweza kutuma namba ya uthibitisho kwa SMS wala barua pepe kwa sasa. Tafadhali jaribu tena baada ya dakika chache.",
+    "Welcome to PatoPro: :name is ready": "Karibu PatoPro: :name iko tayari",
+    "Welcome to PatoPro!\n\n:name is ready at :url\n\nSign in with your phone number and the password you chose. Your free trial runs until :date.\n\nSHEZONI PatoPro": "Karibu PatoPro!\n\n:name iko tayari kwenye :url\n\nIngia kwa namba yako ya simu na nenosiri ulilochagua. Muda wako wa majaribio bure unaisha :date.\n\nSHEZONI PatoPro",
+    "PatoPro subscription: :name": "Usajili wa PatoPro: :name"
 }

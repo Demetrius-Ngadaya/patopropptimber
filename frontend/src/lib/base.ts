@@ -10,6 +10,8 @@
  */
 
 export const BASE_META = "pp-base";
+/** Set on the platform's own pages (home, pricing, sign-up), which belong to no business. */
+export const PLATFORM_META = "pp-platform";
 
 let cached: string | null = null;
 
@@ -20,6 +22,15 @@ export function basePath(): string {
     cached = document.querySelector<HTMLMetaElement>(`meta[name="${BASE_META}"]`)?.content?.replace(/\/+$/, "") ?? "";
   }
   return cached;
+}
+
+/**
+ * True on patopro.shezoni.com's own pages (no business in the address). Business
+ * API calls (settings, session, visits) have no business to answer for there.
+ */
+export function onPlatformHome(): boolean {
+  if (typeof document === "undefined") return false;
+  return !basePath() && !!document.querySelector(`meta[name="${PLATFORM_META}"]`);
 }
 
 function hasBase(path: string, base: string): boolean {
