@@ -1669,5 +1669,11 @@
     "Wrong email or password.": "Barua pepe au nenosiri si sahihi.",
     "You cannot switch off or lower your own access.": "Huwezi kuzima au kupunguza ruhusa zako mwenyewe.",
     "You have signed out.": "Umetoka.",
-    "Your session has ended. Please sign in again.": "Muda wako wa kuingia umeisha. Tafadhali ingia tena."
+    "Your session has ended. Please sign in again.": "Muda wako wa kuingia umeisha. Tafadhali ingia tena.",
+    "Features saved for :name.": "Vipengele vya :name vimehifadhiwa.",
+    "Only a Console owner can open a business to make changes. Open it to view instead.": "Mmiliki wa Console pekee ndiye anayeweza kufungua biashara ili kufanya mabadiliko. Ifungue kwa kuangalia tu.",
+    "Opening :name…": "Inafungua :name…",
+    "This business has no Software Engineer role. Run php artisan platform:run db:seed --class=RoleSeeder on the server.": "Biashara hii haina nafasi ya Software Engineer. Endesha php artisan platform:run db:seed --class=RoleSeeder kwenye seva.",
+    "This business is not set up yet, so there is nothing to open.": "Biashara hii bado haijaandaliwa, kwa hiyo hakuna cha kufungua.",
+    "You opened this business from the PatoPro Console in view-only mode, so nothing can be changed.": "Umeifungua biashara hii kutoka PatoPro Console kwa kuangalia tu, kwa hiyo hakuna kinachoweza kubadilishwa."
 }

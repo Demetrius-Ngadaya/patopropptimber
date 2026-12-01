@@ -3,6 +3,7 @@
 namespace App\Platform\Support;
 
 use App\Exceptions\BusinessException;
+use App\Platform\Models\Business;
 use App\Platform\Models\Plan;
 use App\Support\Modules;
 
@@ -31,6 +32,41 @@ final class PlanAccess
         }
 
         return new self($plan->name, (array) $plan->features, (array) $plan->limits, $plan->code);
+    }
+
+    /**
+     * The business's package, with the features SHEZONI switched on or off for this
+     * one business in the Console (meta.feature_overrides = {add: [...], remove: [...]}).
+     */
+    public static function forBusiness(Business $business): self
+    {
+        $plan = $business->plan;
+        [$add, $remove] = self::overrides($business);
+        if (! $plan || (! $add && ! $remove)) {
+            return self::fromPlan($plan);
+        }
+
+        $features = (array) $plan->features;
+        if (in_array('*', $features, true)) {
+            if (! $remove) {
+                return self::fromPlan($plan); // everything already
+            }
+            $features = array_keys(Features::all());
+        }
+        $features = array_values(array_diff(array_unique(array_merge($features, $add)), $remove));
+
+        return new self($plan->name, $features, (array) $plan->limits, $plan->code);
+    }
+
+    /** @return array{0: array<int, string>, 1: array<int, string>} features added and removed for this business */
+    public static function overrides(Business $business): array
+    {
+        $o = (array) ($business->meta['feature_overrides'] ?? []);
+        $known = array_keys(Features::all());
+        $add = array_values(array_intersect(array_map('strval', (array) ($o['add'] ?? [])), $known));
+        $remove = array_values(array_diff(array_intersect(array_map('strval', (array) ($o['remove'] ?? [])), $known), $add));
+
+        return [$add, $remove];
     }
 
     public static function single(): self

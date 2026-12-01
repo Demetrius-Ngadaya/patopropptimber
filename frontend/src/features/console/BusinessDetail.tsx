@@ -1,24 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarPlus, CreditCard, ExternalLink, MessageSquare, Package, Pause, Pencil, Play, RotateCw } from "lucide-react";
+import { CalendarPlus, CreditCard, ExternalLink, Eye, LogIn, MessageSquare, Package, Pause, Pencil, Play, RotateCw, Wrench } from "lucide-react";
 import Link from "@/components/ui/Link";
-import { Button, ConfirmDialog, DescriptionList, ErrorState, Field, Input, Modal, PageHeader, Panel, Select, SkeletonPage, Stat, StatusBadge, Textarea } from "@/components/ui";
+import { Badge, Button, Checkbox, ConfirmDialog, DescriptionList, ErrorState, Field, Input, Modal, PageHeader, Panel, Select, SkeletonPage, Stat, StatusBadge, Textarea } from "@/components/ui";
 import { date, dateTime, money } from "@/lib/format";
 import { fieldErrors, useAction } from "@/lib/hooks";
 import { useT } from "@/lib/i18n";
 import { consoleApi, useConsole, type AuditEntry, type ConsoleBusiness, type ConsolePayment, type ConsolePlan, type Envelope } from "@/lib/console";
 import { DaysLeft, StateBadge, actionLabel } from "./shared";
+import { useConsoleAdmin } from "./Shell";
+
+type FeatureRow = { key: string; label: string; in_package: boolean; override: "add" | "remove" | null; on: boolean };
 
 type Detail = {
   business: ConsoleBusiness;
+  features: FeatureRow[];
   usage: { users: number; branches: number; products: number; sales_30_days: number; sales_total_30_days: number; last_sale_at: string | null } | null;
   limits: Record<string, number | null>;
   payments: ConsolePayment[];
   activity: AuditEntry[];
 };
 
-type Dialog = null | "extend" | "plan" | "pay" | "suspend" | "resume" | "message" | "edit";
+type Dialog = null | "extend" | "plan" | "pay" | "suspend" | "resume" | "message" | "edit" | "enter";
 
 const INVALIDATE = [["console"]];
 
@@ -35,7 +39,7 @@ export function ConsoleBusinessDetail({ id }: { id: string }) {
 
   if (error) return <ErrorState message={error.message} onRetry={() => refetch()} />;
   if (isLoading || !data) return <SkeletonPage label={t("Loading the business…")} />;
-  const { business: b, usage, limits, payments, activity } = data.data;
+  const { business: b, usage, limits, payments, activity, features } = data.data;
   const limit = (key: string) => (limits[key] === null || limits[key] === undefined ? t("no limit") : String(limits[key]));
 
   return (
@@ -46,6 +50,7 @@ export function ConsoleBusinessDetail({ id }: { id: string }) {
         back={<Link href="/console/businesses" className="text-sm text-ink-500 hover:text-ink-800">← {t("Businesses")}</Link>}
         actions={
           <div className="flex flex-wrap gap-2">
+            {b.setup === "ready" && <Button size="sm" variant="saffron" icon={<LogIn className="size-4" />} onClick={() => setDialog("enter")}>{t("Open business")}</Button>}
             <Button size="sm" icon={<CreditCard className="size-4" />} onClick={() => setDialog("pay")}>{t("Record payment")}</Button>
             <Button size="sm" variant="secondary" icon={<CalendarPlus className="size-4" />} onClick={() => setDialog("extend")}>{t("Give free days")}</Button>
             <Button size="sm" variant="secondary" icon={<Package className="size-4" />} onClick={() => setDialog("plan")}>{t("Change package")}</Button>
@@ -102,6 +107,8 @@ export function ConsoleBusinessDetail({ id }: { id: string }) {
         </Panel>
       </div>
 
+      <FeaturesPanel key={JSON.stringify(features)} businessId={b.id} features={features} />
+
       <Panel title={t("Payments")} padded={false}>
         {payments.length === 0 ? <p className="px-4 py-6 text-center text-sm text-ink-500">{t("No payments yet.")}</p> : (
           <div className="overflow-x-auto">
@@ -137,6 +144,8 @@ export function ConsoleBusinessDetail({ id }: { id: string }) {
                 <span className="text-ink-500">{a.admin ?? t("Server")}</span>
                 {a.details && "note" in a.details && <span className="text-ink-600">“{String(a.details.note)}”</span>}
                 {a.details && "reason" in a.details && <span className="text-ink-600">“{String(a.details.reason)}”</span>}
+                {a.details && "mode" in a.details && <Badge tone={a.details.mode === "fix" ? "saffron" : "blue"}>{a.details.mode === "fix" ? t("View and fix") : t("View only")}</Badge>}
+                {a.details && "path" in a.details && <span className="font-mono text-xs text-ink-600">{String(a.details.method)} {String(a.details.path)}</span>}
                 <span className="ml-auto text-xs text-ink-400">{dateTime(a.created_at)}</span>
               </li>
             ))}
@@ -149,6 +158,7 @@ export function ConsoleBusinessDetail({ id }: { id: string }) {
       {dialog === "pay" && <PayDialog open onClose={close} business={b} plans={plans} />}
       {dialog === "message" && <MessageDialog open onClose={close} business={b} />}
       {dialog === "edit" && <EditDialog open onClose={close} business={b} />}
+      {dialog === "enter" && <EnterDialog open onClose={close} business={b} />}
       <ConfirmDialog open={dialog === "suspend"} onClose={close} title={t("Suspend {name}?", { name: b.name })}
         message={t("Nobody at this business can sign in or sell until you resume it. Their records are kept.")}
         confirmLabel={t("Suspend")} requireReason loading={suspend.isPending} onConfirm={(reason) => suspend.mutate(reason)} />
@@ -250,6 +260,77 @@ function EditDialog({ open, onClose, business }: DialogProps) {
         <Field label={t("Owner")} error={errors.owner_name}>{(p) => <Input {...p} value={form.owner_name} onChange={(e) => set("owner_name", e.target.value)} />}</Field>
         <Field label={t("Phone")} error={errors.phone}>{(p) => <Input {...p} value={form.phone} onChange={(e) => set("phone", e.target.value)} inputMode="tel" />}</Field>
         <Field label={t("Email")} error={errors.email}>{(p) => <Input {...p} type="email" value={form.email} onChange={(e) => set("email", e.target.value)} />}</Field>
+      </div>
+    </Modal>
+  );
+}
+
+/** Switch features on or off for this business only, on top of its package. */
+function FeaturesPanel({ businessId, features }: { businessId: number; features: FeatureRow[] }) {
+  const t = useT();
+  const [on, setOn] = useState<Record<string, boolean>>(() => Object.fromEntries(features.map((f) => [f.key, f.on])));
+  const changed = features.some((f) => on[f.key] !== f.on);
+  const add = features.filter((f) => !f.in_package && on[f.key]).map((f) => f.key);
+  const remove = features.filter((f) => f.in_package && !on[f.key]).map((f) => f.key);
+  const save = useAction(() => consoleApi.post(`businesses/${businessId}/features`, { add, remove }), { invalidate: INVALIDATE });
+  const reset = () => setOn(Object.fromEntries(features.map((f) => [f.key, f.in_package])));
+
+  return (
+    <Panel title={t("Features for this business")}
+      actions={
+        <div className="flex gap-2">
+          <Button size="sm" variant="ghost" onClick={reset} disabled={add.length === 0 && remove.length === 0 && !changed}>{t("Back to the package")}</Button>
+          <Button size="sm" loading={save.isPending} disabled={!changed} onClick={() => save.mutate(undefined)}>{t("Save")}</Button>
+        </div>
+      }>
+      <p className="mb-3 text-sm text-ink-600">{t("Switch a feature on or off for this business only. The package stays the same for everyone else.")}</p>
+      <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+        {features.map((f) => {
+          const extra = !f.in_package && on[f.key];
+          const taken = f.in_package && !on[f.key];
+          return (
+            <div key={f.key} className="flex items-center gap-2">
+              <Checkbox label={f.label} checked={Boolean(on[f.key])} onChange={() => setOn((o) => ({ ...o, [f.key]: !o[f.key] }))} />
+              {extra && <Badge tone="green">{t("added")}</Badge>}
+              {taken && <Badge tone="red">{t("removed")}</Badge>}
+            </div>
+          );
+        })}
+      </div>
+    </Panel>
+  );
+}
+
+/** Open the business as SHEZONI support: hidden from the business, recorded in the Console. */
+function EnterDialog({ open, onClose, business }: DialogProps) {
+  const t = useT();
+  const admin = useConsoleAdmin();
+  const [mode, setMode] = useState<"view" | "fix">("view");
+  const [reason, setReason] = useState("");
+  const go = useAction(() => consoleApi.post<Envelope<{ url: string }>>(`businesses/${business.id}/enter`, { mode, reason }), {
+    onSuccess: (res) => window.location.assign(res.data.url),
+  });
+  const errors = fieldErrors(go.error);
+  const choice = (value: "view" | "fix", icon: React.ReactNode, title: string, text: string, disabled = false) => (
+    <button type="button" disabled={disabled} onClick={() => setMode(value)}
+      className={`flex items-start gap-3 rounded-xl p-3 text-left ring-1 ${mode === value ? "bg-brand-50 ring-brand-500" : "ring-ink-200 hover:bg-ink-50"} disabled:cursor-not-allowed disabled:opacity-50`}>
+      <span className="mt-0.5 text-brand-700">{icon}</span>
+      <span><span className="block font-medium text-ink-900">{title}</span><span className="block text-sm text-ink-600">{text}</span></span>
+    </button>
+  );
+  return (
+    <Modal open={open} onClose={onClose} title={t("Open {name}", { name: business.name })}
+      description={t("You see the business as its people do. They do not see your visit in their activity log or user list; it is recorded in the Console's activity log.")}
+      footer={<><Button variant="secondary" onClick={onClose}>{t("Cancel")}</Button><Button loading={go.isPending} disabled={reason.trim().length < 3} icon={<LogIn className="size-4" />} onClick={() => go.mutate(undefined)}>{t("Open business")}</Button></>}>
+      <div className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {choice("view", <Eye className="size-5" />, t("View only"), t("Look around; nothing can be changed."))}
+          {choice("fix", <Wrench className="size-5" />, t("View and fix"), admin.role === "owner" ? t("Changes are allowed and each one is recorded in the Console.") : t("Only a Console owner can make changes."), admin.role !== "owner")}
+        </div>
+        <Field label={t("Why are you opening it? (kept in the activity log)")} error={errors.reason} required>
+          {(p) => <Input {...p} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("e.g. The owner says the stock report is wrong")} />}
+        </Field>
+        <p className="text-xs text-ink-500">{t("The visit ends by itself after 2 hours, or when you press Leave at the top of the business's screen.")}</p>
       </div>
     </Modal>
   );

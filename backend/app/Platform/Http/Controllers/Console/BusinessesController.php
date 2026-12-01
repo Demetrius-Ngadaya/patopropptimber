@@ -7,6 +7,7 @@ use App\Models\Catalog\Product;
 use App\Models\Core\Branch;
 use App\Models\Core\User;
 use App\Models\Sales\Sale;
+use App\Platform\Admin\EnterBusiness;
 use App\Platform\Admin\Present;
 use App\Platform\Billing\BillingService;
 use App\Platform\Models\AuditLog;
@@ -16,6 +17,8 @@ use App\Platform\Models\Plan;
 use App\Platform\Models\Signup;
 use App\Platform\Provisioning\BusinessProvisioner;
 use App\Platform\Support\BusinessManager;
+use App\Platform\Support\Features;
+use App\Platform\Support\PlanAccess;
 use App\Platform\Support\PlatformMail;
 use App\Platform\Support\PlatformSms;
 use App\Services\Core\SmsService;
@@ -72,6 +75,7 @@ class BusinessesController extends ConsoleController
             'business' => Present::business($business),
             'usage' => $this->usage($business, $manager),
             'limits' => $business->plan ? (array) $business->plan->limits : [],
+            'features' => $this->features($business),
             'payments' => Payment::query()->with(['business', 'plan'])->where('business_id', $business->id)->latest('id')->limit(50)->get()->map(fn ($p) => Present::payment($p)),
             'activity' => AuditLog::query()->with(['admin', 'business'])->where('business_id', $business->id)->latest('id')->limit(30)->get()->map->toConsoleArray(),
         ]);
@@ -206,6 +210,73 @@ class BusinessesController extends ConsoleController
         AuditLog::record($this->admin($request), 'business.message', $business, ['message' => $data['message'], 'sms' => $bySms, 'email' => $byMail]);
 
         return $this->ok(null, $bySms && $byMail ? __('Sent by SMS and email.') : ($bySms ? __('Sent by SMS.') : __('Sent by email.')));
+    }
+
+    /**
+     * POST platform/console/businesses/{business}/enter {mode: view|fix, reason}
+     * Open the business as SHEZONI support, hidden from its own logs, recorded here.
+     */
+    public function enter(Request $request, Business $business, EnterBusiness $entry): JsonResponse
+    {
+        $data = $request->validate(['mode' => ['required', Rule::in(['view', 'fix'])], 'reason' => ['required', 'string', 'min:3', 'max:255']]);
+        $admin = $this->admin($request);
+        if ($data['mode'] === 'fix' && ! $admin->isOwner()) {
+            throw new BusinessException(__('Only a Console owner can open a business to make changes. Open it to view instead.'), 'OWNER_ONLY', 403);
+        }
+
+        return $this->ok($entry->enter($admin, $business, $data['mode'], $data['reason'], (string) $request->ip(), $request->userAgent()),
+            __('Opening :name…', ['name' => $business->name]));
+    }
+
+    /**
+     * POST platform/console/businesses/{business}/features {add: [], remove: []}
+     * Switch features on or off for this one business, on top of its package.
+     */
+    public function updateFeatures(Request $request, Business $business): JsonResponse
+    {
+        $known = array_keys(Features::all());
+        $data = $request->validate([
+            'add' => ['present', 'array'],
+            'add.*' => ['string', Rule::in($known)],
+            'remove' => ['present', 'array'],
+            'remove.*' => ['string', Rule::in($known)],
+        ]);
+        $before = PlanAccess::overrides($business);
+
+        $meta = (array) $business->meta;
+        $add = array_values(array_unique($data['add']));
+        $remove = array_values(array_diff(array_unique($data['remove']), $add));
+        if ($add || $remove) {
+            $meta['feature_overrides'] = ['add' => $add, 'remove' => $remove];
+        } else {
+            unset($meta['feature_overrides']); // back to exactly the package
+        }
+        $business->forceFill(['meta' => $meta])->save();
+
+        AuditLog::record($this->admin($request), 'business.features', $business, [
+            'added' => array_values(array_diff($add, $before[0])),
+            'removed' => array_values(array_diff($remove, $before[1])),
+            'now_add' => $add,
+            'now_remove' => $remove,
+        ]);
+
+        return $this->ok(['features' => $this->features($business->refresh()->load('plan'))], __('Features saved for :name.', ['name' => $business->name]));
+    }
+
+    /** Every feature: in the package or not, and what SHEZONI changed for this business. */
+    private function features(Business $business): array
+    {
+        $package = PlanAccess::fromPlan($business->plan);
+        $effective = PlanAccess::forBusiness($business);
+        [$add, $remove] = PlanAccess::overrides($business);
+
+        return collect(Features::all())->map(fn ($label, $key) => [
+            'key' => $key,
+            'label' => __($label),
+            'in_package' => $package->allows($key),
+            'override' => in_array($key, $add, true) ? 'add' : (in_array($key, $remove, true) ? 'remove' : null),
+            'on' => $effective->allows($key),
+        ])->values()->all();
     }
 
     /** How much the business uses (read from its own database). */

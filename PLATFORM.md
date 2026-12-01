@@ -113,7 +113,12 @@ The Software Engineer's own screens. It has its own sign-in, separate from every
   - suspend and resume;
   - retry a failed setup;
   - message the owner;
-  - edit the contact details.
+  - edit the contact details;
+  - switch single features on or off for that business only, on top of its package (saved as `meta.feature_overrides`);
+  - **open the business** to see what its people see: *view only* (nothing can be changed), or *view and fix* (owners only).
+    - You come in as a hidden Software Engineer user of that business (`shezoni-console-<id>`), with a 2-hour sign-in.
+    - The visit is hidden from the business's activity log, audit trail, sign-in history and user list.
+    - The visit and every change made during it are recorded in the Console's **Activity**.
 
   Its page also shows use against the package limits, read from the business's own database.
 - **Payments:** every payment, with filters, and **Check now** for one that is still waiting.

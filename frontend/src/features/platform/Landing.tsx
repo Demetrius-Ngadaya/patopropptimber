@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BarChart3, Boxes, Globe2, LogIn, Mic, ShieldCheck, Smartphone, Wallet } from "lucide-react";
+import { BarChart3, Boxes, Globe2, LogIn, Mic, Smartphone, Wallet } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { useApi } from "@/lib/hooks";
 import { useT } from "@/lib/i18n";
@@ -20,12 +20,12 @@ function openBusiness(slug: string, page = "login") {
 export function PlatformHeader() {
   const t = useT();
   return (
-    <header className="sticky top-0 z-20 border-b border-ink-100 bg-white/90 backdrop-blur dark:border-ink-800 dark:bg-ink-950/90">
+    <header className="sticky top-0 z-20 border-b border-ink-100 bg-surface/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
         <Link href="/" className="flex items-center gap-2"><PatoProMark className="size-8" /><PatoProWordmark className="text-xl" /></Link>
         <nav className="ml-auto flex items-center gap-1 text-sm">
-          <Link href="/pricing" className="hidden rounded-lg px-3 py-2 font-medium text-ink-700 hover:bg-ink-50 sm:block dark:text-ink-200 dark:hover:bg-ink-800">{t("Packages")}</Link>
-          <a href="#ingia" className="rounded-lg px-3 py-2 font-medium text-ink-700 hover:bg-ink-50 dark:text-ink-200 dark:hover:bg-ink-800">{t("Sign in")}</a>
+          <Link href="/pricing" className="hidden rounded-lg px-3 py-2 font-medium text-ink-700 hover:bg-ink-50 sm:block">{t("Packages")}</Link>
+          <a href="#ingia" className="rounded-lg px-3 py-2 font-medium text-ink-700 hover:bg-ink-50">{t("Sign in")}</a>
           <Link href="/signup" className="rounded-lg bg-brand-600 px-3 py-2 font-semibold text-white hover:bg-brand-700">{t("Start free")}</Link>
           <span className="hidden sm:flex"><LanguageSwitch /><ThemeSwitch /></span>
         </nav>
@@ -35,10 +35,9 @@ export function PlatformHeader() {
 }
 
 export function PlatformFooter() {
-  const t = useT();
   return (
-    <footer className="border-t border-ink-100 py-8 text-center text-sm text-ink-500 dark:border-ink-800">
-      <p>© {new Date().getFullYear()} {BRAND.companyLegal} · {t("Made in Tanzania")}</p>
+    <footer className="border-t border-ink-100 py-8 text-center text-sm text-ink-500">
+      <p>© {new Date().getFullYear()} {BRAND.companyLegal}</p>
     </footer>
   );
 }
@@ -54,13 +53,13 @@ export function Pricing({ heading = true }: { heading?: boolean }) {
     <section id="bei" className="mx-auto max-w-6xl px-4 py-14">
       {heading && (
         <div className="mb-8 text-center">
-          <h2 className="text-3xl font-bold text-ink-900 dark:text-white">{t("Simple packages, no surprises")}</h2>
-          <p className="mt-2 text-ink-600 dark:text-ink-300">{t("Every package starts with a {days}-day free trial. No payment needed to start.", { days: plans?.trial_days ?? 14 })}</p>
+          <h2 className="text-3xl font-bold text-ink-900">{t("Simple packages, no surprises")}</h2>
+          <p className="mt-2 text-ink-600">{t("Every package starts with a {days}-day free trial. No payment needed to start.", { days: plans?.trial_days ?? 14 })}</p>
         </div>
       )}
       <div className="mb-8 flex justify-center"><CycleSwitch cycle={cycle} onChange={setCycle} /></div>
       {isLoading || !plans ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">{[1, 2, 3, 4, 5].map((i) => <div key={i} className="h-96 animate-pulse rounded-2xl bg-ink-50 dark:bg-ink-900" />)}</div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">{[1, 2, 3, 4, 5].map((i) => <div key={i} className="h-96 animate-pulse rounded-2xl bg-ink-50" />)}</div>
       ) : (
         <PlanCards
           plans={plans.plans}
@@ -82,9 +81,9 @@ export function FindBusiness() {
 
   return (
     <section id="ingia" className="mx-auto max-w-xl px-4 py-12">
-      <div className="rounded-2xl border border-ink-100 bg-white p-6 shadow-sm dark:border-ink-700 dark:bg-ink-900">
-        <h2 className="flex items-center gap-2 text-xl font-bold text-ink-900 dark:text-white"><LogIn className="size-5 text-brand-600" /> {t("Sign in to your business")}</h2>
-        <p className="mt-1 text-sm text-ink-600 dark:text-ink-300">{t("Type your business address, as in the SMS you received.")}</p>
+      <div className="rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
+        <h2 className="flex items-center gap-2 text-xl font-bold text-ink-900"><LogIn className="size-5 text-brand-600" /> {t("Sign in to your business")}</h2>
+        <p className="mt-1 text-sm text-ink-600">{t("Type your business address, as in the SMS you received.")}</p>
         <form
           className="mt-4 flex flex-col gap-2 sm:flex-row"
           onSubmit={(e) => {
@@ -92,11 +91,11 @@ export function FindBusiness() {
             if (/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(clean)) openBusiness(clean);
           }}
         >
-          <div className="flex flex-1 items-center rounded-xl border border-ink-200 bg-ink-50 text-sm dark:border-ink-600 dark:bg-ink-800">
+          <div className="flex flex-1 items-center rounded-xl border border-ink-200 bg-ink-50 text-sm">
             <span className="pl-3 text-ink-500">patopro.shezoni.com/</span>
             <input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="duka-la-juma" className="w-full bg-transparent px-1 py-2.5 outline-none" autoCapitalize="none" autoCorrect="off" />
           </div>
-          <button type="submit" className="rounded-xl bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800 dark:bg-white dark:text-ink-900">{t("Open")}</button>
+          <button type="submit" className="rounded-xl bg-ink-900 px-5 py-2.5 text-sm font-semibold text-surface hover:bg-ink-800">{t("Open")}</button>
         </form>
       </div>
     </section>
@@ -115,28 +114,27 @@ export function Landing() {
   ];
 
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-brand-50 via-white to-white dark:from-ink-950 dark:via-ink-950 dark:to-ink-950">
+    <div className="min-h-dvh bg-gradient-to-b from-brand-50 via-surface to-surface">
       <PlatformHeader />
       <section className="mx-auto max-w-6xl px-4 pt-14 pb-10 text-center">
-        <p className="mx-auto inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand-700 shadow-sm dark:bg-ink-900"><ShieldCheck className="size-4" /> {t("Made for businesses in Tanzania")}</p>
-        <h1 className="mx-auto mt-5 max-w-3xl text-4xl font-extrabold tracking-tight text-ink-900 sm:text-5xl dark:text-white">
+        <h1 className="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight text-ink-900 sm:text-5xl">
           {t("Run your whole business from one place")}
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-ink-600 dark:text-ink-300">
+        <p className="mx-auto mt-4 max-w-2xl text-lg text-ink-600">
           {t("Sales, stock, customers, expenses and reports, on the computer and the phone. Open your business in two minutes.")}
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link href="/signup" className="rounded-xl bg-brand-600 px-6 py-3 text-base font-semibold text-white shadow hover:bg-brand-700">{t("Start the 14-day free trial")}</Link>
-          <a href="#bei" className="rounded-xl border border-ink-200 bg-white px-6 py-3 text-base font-semibold text-ink-800 hover:bg-ink-50 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-100">{t("See the packages")}</a>
+          <a href="#bei" className="rounded-xl border border-ink-200 bg-surface px-6 py-3 text-base font-semibold text-ink-800 hover:bg-ink-50">{t("See the packages")}</a>
         </div>
       </section>
 
       <section className="mx-auto grid max-w-6xl gap-4 px-4 py-8 sm:grid-cols-2 lg:grid-cols-3">
         {features.map((f) => (
-          <div key={f.title} className="rounded-2xl border border-ink-100 bg-white p-5 dark:border-ink-800 dark:bg-ink-900">
+          <div key={f.title} className="rounded-2xl border border-ink-100 bg-surface p-5">
             <f.icon className="size-6 text-brand-600" />
-            <h3 className="mt-3 font-semibold text-ink-900 dark:text-white">{f.title}</h3>
-            <p className="mt-1 text-sm text-ink-600 dark:text-ink-300">{f.text}</p>
+            <h3 className="mt-3 font-semibold text-ink-900">{f.title}</h3>
+            <p className="mt-1 text-sm text-ink-600">{f.text}</p>
           </div>
         ))}
       </section>

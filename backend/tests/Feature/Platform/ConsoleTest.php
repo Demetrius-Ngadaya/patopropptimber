@@ -6,6 +6,11 @@ use App\Platform\Models\Admin;
 use App\Platform\Models\AuditLog;
 use App\Platform\Models\Business;
 use App\Platform\Models\Plan;
+use App\Models\Core\AuditLog as BusinessAudit;
+use App\Models\Core\User;
+use App\Platform\Support\BusinessManager;
+use App\Platform\Support\PlanAccess;
+use App\Support\Modules;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -170,5 +175,62 @@ class ConsoleTest extends PlatformTestCase
         $headers = $this->signIn();
 
         $this->patchJson("/api/v1/platform/console/admins/{$me->id}", ['is_active' => false], $headers)->assertStatus(422)->assertJsonPath('code', 'SELF');
+    }
+
+    public function test_features_can_be_switched_for_one_business(): void
+    {
+        $this->owner();
+        $headers = $this->signIn();
+        $starter = $this->business('duka-la-juma', 'Duka la Juma', 'starter', ['trial_ends_at' => now()->addDays(5)]);
+        $premium = $this->business('mama-ntilie', 'Mama Ntilie', 'premium', ['trial_ends_at' => now()->addDays(5)]);
+
+        $this->postJson("/api/v1/platform/console/businesses/{$starter->id}/features", ['add' => ['voice', 'accounting'], 'remove' => []], $headers)->assertOk();
+        $this->postJson("/api/v1/platform/console/businesses/{$premium->id}/features", ['add' => [], 'remove' => ['accounting']], $headers)->assertOk();
+
+        $this->assertTrue(PlanAccess::forBusiness($starter->refresh())->allows('voice'));
+        app(BusinessManager::class)->run($starter, fn () => $this->assertTrue(Modules::enabled('accounting')));
+        app(BusinessManager::class)->run($premium->refresh(), fn () => $this->assertFalse(Modules::enabled('accounting')));
+
+        $show = $this->getJson("/api/v1/platform/console/businesses/{$starter->id}", $headers)->assertOk();
+        $voice = collect($show->json('data.features'))->firstWhere('key', 'voice');
+        $this->assertSame(['in_package' => false, 'override' => 'add', 'on' => true], array_intersect_key($voice, array_flip(['in_package', 'override', 'on'])));
+
+        // Empty lists: back to exactly the package.
+        $this->postJson("/api/v1/platform/console/businesses/{$starter->id}/features", ['add' => [], 'remove' => []], $headers)->assertOk();
+        $this->assertFalse(PlanAccess::forBusiness($starter->refresh())->allows('voice'));
+    }
+
+    public function test_staff_can_open_a_business_without_leaving_a_trace_in_it(): void
+    {
+        $this->owner();
+        $this->owner(['name' => 'Asha', 'email' => 'asha@shezoni.test', 'phone' => '255712000222', 'role' => 'staff']);
+        $owner = $this->signIn();
+        $staff = $this->signIn('asha@shezoni.test');
+        $business = $this->business('duka-la-juma', 'Duka la Juma', 'premium', ['trial_ends_at' => now()->addDays(5)]);
+        $enter = "/api/v1/platform/console/businesses/{$business->id}/enter";
+
+        // View only: can look, cannot change.
+        $view = $this->postJson($enter, ['mode' => 'view', 'reason' => 'Owner says reports are wrong'], $staff)->assertOk()
+            ->assertJsonPath('data.slug', 'duka-la-juma')->assertJsonPath('data.url', '/duka-la-juma/admin');
+        $inside = ['Authorization' => 'Bearer '.$view->json('data.token'), 'X-Business' => 'duka-la-juma'];
+        $this->getJson('/api/v1/auth/me', $inside)->assertOk()->assertJsonPath('data.console_visit.mode', 'view')->assertJsonPath('data.role.is_developer', true);
+        $this->putJson('/api/v1/auth/preferences', ['theme' => 'dark'], $inside)->assertStatus(403)->assertJsonPath('code', 'CONSOLE_VIEW_ONLY');
+
+        // Making changes is for owners, and every change is recorded in the Console.
+        $this->postJson($enter, ['mode' => 'fix', 'reason' => 'Fix a price'], $staff)->assertStatus(403);
+        $fix = $this->postJson($enter, ['mode' => 'fix', 'reason' => 'Fix a price'], $owner)->assertOk();
+        $this->putJson('/api/v1/auth/preferences', ['theme' => 'dark'], ['Authorization' => 'Bearer '.$fix->json('data.token'), 'X-Business' => 'duka-la-juma'])->assertOk();
+
+        $this->assertSame(2, AuditLog::query()->where('action', 'business.enter')->where('business_id', $business->id)->count());
+        $this->assertSame('auth/preferences', AuditLog::query()->where('action', 'business.inside')->value('details')['path']);
+
+        // Inside the business: hidden Software Engineer users, made without an audit entry.
+        app(BusinessManager::class)->run($business, function () {
+            $visitors = User::query()->where('username', 'like', 'shezoni-console-%')->get();
+            $this->assertCount(2, $visitors);
+            $this->assertTrue($visitors->every(fn (User $u) => $u->isDeveloper()));
+            $this->assertSame(0, BusinessAudit::query()->where('auditable_type', (new User)->getMorphClass())->whereIn('auditable_id', $visitors->pluck('id'))->count());
+            $this->assertSame([], array_values(array_intersect($visitors->pluck('id')->all(), User::visibleTo(null)->pluck('id')->all())));
+        });
     }
 }

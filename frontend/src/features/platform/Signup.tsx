@@ -191,16 +191,16 @@ export function Signup() {
   };
 
   return (
-    <div className="min-h-dvh bg-ink-50 dark:bg-ink-950">
+    <div className="min-h-dvh bg-ink-50">
       <PlatformHeader />
       <main className="mx-auto max-w-2xl px-4 py-10">
         <Steps step={!signup ? 1 : signup.status === "waiting_for_code" ? 2 : signup.status === "preparing" ? 3 : 4} />
 
         {!signup && (
-          <form onSubmit={start} className="mt-6 space-y-5 rounded-2xl border border-ink-100 bg-white p-6 shadow-sm dark:border-ink-800 dark:bg-ink-900">
+          <form onSubmit={start} className="mt-6 space-y-5 rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
             <div>
-              <h1 className="text-2xl font-bold text-ink-900 dark:text-white">{t("Open your business on PatoPro")}</h1>
-              <p className="mt-1 text-sm text-ink-600 dark:text-ink-300">{t("{days} days free. We send a code to your phone to confirm it is you.", { days: chosen?.trial_days ?? 14 })}</p>
+              <h1 className="text-2xl font-bold text-ink-900">{t("Open your business on PatoPro")}</h1>
+              <p className="mt-1 text-sm text-ink-600">{t("{days} days free. We send a code to your phone to confirm it is you.", { days: chosen?.trial_days ?? 14 })}</p>
             </div>
 
             <Field label={t("Business name")} required error={errors.business_name}>
@@ -211,7 +211,7 @@ export function Signup() {
 
             <Field label={t("Business address")} required error={errors.slug} hint={t("Your staff and customers open the system at this address.")}>
 {(p) => (<>
-              <div className="flex items-center rounded-lg border border-ink-200 bg-white text-sm focus-within:ring-2 focus-within:ring-brand-500 dark:border-ink-600 dark:bg-ink-800">
+              <div className="flex items-center rounded-lg border border-ink-200 bg-surface text-sm focus-within:ring-2 focus-within:ring-brand-500">
                 <span className="pl-3 text-ink-500">patopro.shezoni.com/</span>
                 <input {...p}
                   value={form.slug}
@@ -230,7 +230,7 @@ export function Signup() {
                       {address.message}
                       {address.suggestions.length > 0 && (
                         <span className="ml-1">{t("Try:")} {address.suggestions.map((s) => (
-                          <button key={s} type="button" onClick={() => { setSlugTouched(true); set("slug", s); }} className="mr-1 rounded bg-ink-100 px-1.5 py-0.5 font-medium text-ink-800 hover:bg-ink-200 dark:bg-ink-700 dark:text-ink-100">{s}</button>
+                          <button key={s} type="button" onClick={() => { setSlugTouched(true); set("slug", s); }} className="mr-1 rounded bg-ink-100 px-1.5 py-0.5 font-medium text-ink-800 hover:bg-ink-200">{s}</button>
                         ))}</span>
                       )}
                     </div>
@@ -298,7 +298,7 @@ export function Signup() {
               label={t("I agree to the PatoPro terms of use and privacy policy.")}
             />
             {errors.accept_terms && <p className="-mt-3 text-xs text-ember-600">{errors.accept_terms}</p>}
-            {errors.form && <p className="rounded-lg bg-ember-50 px-3 py-2 text-sm text-ember-700 dark:bg-ember-700/20">{errors.form}</p>}
+            {errors.form && <p className="rounded-lg bg-ember-50 px-3 py-2 text-sm text-ember-700">{errors.form}</p>}
 
             <Button type="submit" loading={busy} className="w-full" disabled={!form.accept_terms || (address?.slug === form.slug && !address.available)}>
               {t("Send me the code")}
@@ -307,12 +307,12 @@ export function Signup() {
         )}
 
         {signup?.status === "waiting_for_code" && (
-          <form onSubmit={verify} className="mt-6 space-y-5 rounded-2xl border border-ink-100 bg-white p-6 shadow-sm dark:border-ink-800 dark:bg-ink-900">
+          <form onSubmit={verify} className="mt-6 space-y-5 rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
             <div className="flex items-start gap-3">
               <MessageSquareText className="mt-1 size-6 shrink-0 text-brand-600" />
               <div>
-                <h1 className="text-xl font-bold text-ink-900 dark:text-white">{t("Enter the code we sent")}</h1>
-                <p className="mt-1 text-sm text-ink-600 dark:text-ink-300">{codeSentText(signup, t)}</p>
+                <h1 className="text-xl font-bold text-ink-900">{t("Enter the code we sent")}</h1>
+                <p className="mt-1 text-sm text-ink-600">{codeSentText(signup, t)}</p>
               </div>
             </div>
             {signup.debug_code && (
@@ -342,21 +342,21 @@ export function Signup() {
         )}
 
         {signup?.status === "preparing" && (
-          <div className="mt-6 rounded-2xl border border-ink-100 bg-white p-8 text-center shadow-sm dark:border-ink-800 dark:bg-ink-900">
+          <div className="mt-6 rounded-2xl border border-ink-100 bg-surface p-8 text-center shadow-sm">
             <Loader2 className="mx-auto size-10 animate-spin text-brand-600" />
-            <h1 className="mt-4 text-xl font-bold text-ink-900 dark:text-white">{t("Preparing your business…")}</h1>
-            <p className="mt-1 text-sm text-ink-600 dark:text-ink-300">{t("This usually takes less than a minute. You can leave this page; we will send you an SMS when it is ready.")}</p>
+            <h1 className="mt-4 text-xl font-bold text-ink-900">{t("Preparing your business…")}</h1>
+            <p className="mt-1 text-sm text-ink-600">{t("This usually takes less than a minute. You can leave this page; we will send you an SMS when it is ready.")}</p>
           </div>
         )}
 
         {signup?.status === "ready" && signup.business && (
-          <div className="mt-6 rounded-2xl border border-brand-200 bg-white p-8 text-center shadow-sm dark:border-brand-800 dark:bg-ink-900">
+          <div className="mt-6 rounded-2xl border border-brand-200 bg-surface p-8 text-center shadow-sm">
             <PartyPopper className="mx-auto size-12 text-saffron-500" />
-            <h1 className="mt-4 text-2xl font-bold text-ink-900 dark:text-white">{t("{name} is ready!", { name: signup.business.name })}</h1>
-            <p className="mt-2 text-ink-600 dark:text-ink-300">{t("Your address:")}</p>
-            <p className="mt-1 inline-flex items-center gap-2 rounded-lg bg-ink-50 px-3 py-2 font-mono text-sm text-ink-900 dark:bg-ink-800 dark:text-white"><Store className="size-4" /> {signup.business.url.replace(/^https?:\/\//, "")}</p>
-            {signup.business.trial_ends_at && <p className="mt-3 text-sm text-ink-600 dark:text-ink-300">{t("Free trial until {date}.", { date: date(signup.business.trial_ends_at) })}</p>}
-            <p className="mt-1 text-sm text-ink-600 dark:text-ink-300">{t("Sign in with your mobile number and the password you chose.")}</p>
+            <h1 className="mt-4 text-2xl font-bold text-ink-900">{t("{name} is ready!", { name: signup.business.name })}</h1>
+            <p className="mt-2 text-ink-600">{t("Your address:")}</p>
+            <p className="mt-1 inline-flex items-center gap-2 rounded-lg bg-ink-50 px-3 py-2 font-mono text-sm text-ink-900"><Store className="size-4" /> {signup.business.url.replace(/^https?:\/\//, "")}</p>
+            {signup.business.trial_ends_at && <p className="mt-3 text-sm text-ink-600">{t("Free trial until {date}.", { date: date(signup.business.trial_ends_at) })}</p>}
+            <p className="mt-1 text-sm text-ink-600">{t("Sign in with your mobile number and the password you chose.")}</p>
             <a href={signup.business.login_url} className="mt-6 inline-flex rounded-xl bg-brand-600 px-6 py-3 font-semibold text-white hover:bg-brand-700">{t("Go to my business")}</a>
           </div>
         )}
@@ -373,9 +373,9 @@ function Steps({ step }: { step: number }) {
     <ol className="flex items-center gap-2 text-xs font-medium">
       {labels.map((label, i) => (
         <li key={label} className="flex flex-1 items-center gap-2">
-          <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full", i + 1 <= step ? "bg-brand-600 text-white" : "bg-ink-200 text-ink-600 dark:bg-ink-700 dark:text-ink-300")}>{i + 1}</span>
-          <span className={cn("hidden sm:inline", i + 1 === step ? "text-ink-900 dark:text-white" : "text-ink-500")}>{label}</span>
-          {i < labels.length - 1 && <span className="h-px flex-1 bg-ink-200 dark:bg-ink-700" />}
+          <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full", i + 1 <= step ? "bg-brand-600 text-white" : "bg-ink-200 text-ink-600")}>{i + 1}</span>
+          <span className={cn("hidden sm:inline", i + 1 === step ? "text-ink-900" : "text-ink-500")}>{label}</span>
+          {i < labels.length - 1 && <span className="h-px flex-1 bg-ink-200" />}
         </li>
       ))}
     </ol>

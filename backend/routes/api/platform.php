@@ -52,6 +52,8 @@ Route::prefix('platform')->name('platform.')->group(function () {
             Route::post('/businesses/{business}/suspend', [Console\BusinessesController::class, 'suspend'])->whereNumber('business')->name('businesses.suspend');
             Route::post('/businesses/{business}/resume', [Console\BusinessesController::class, 'resume'])->whereNumber('business')->name('businesses.resume');
             Route::post('/businesses/{business}/payments', [Console\BusinessesController::class, 'recordPayment'])->whereNumber('business')->name('businesses.payment');
+            Route::post('/businesses/{business}/enter', [Console\BusinessesController::class, 'enter'])->whereNumber('business')->middleware('throttle:30,10')->name('businesses.enter');
+            Route::post('/businesses/{business}/features', [Console\BusinessesController::class, 'updateFeatures'])->whereNumber('business')->name('businesses.features');
             Route::post('/businesses/{business}/setup', [Console\BusinessesController::class, 'retrySetup'])->whereNumber('business')->name('businesses.setup');
             Route::post('/businesses/{business}/message', [Console\BusinessesController::class, 'message'])->whereNumber('business')->middleware('throttle:20,10')->name('businesses.message');
 

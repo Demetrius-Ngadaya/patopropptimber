@@ -10,6 +10,7 @@ import { SkeletonShell } from "@/components/ui";
 import { navigation } from "./nav";
 import { useBase } from "@/lib/base-context";
 import { SubscriptionBanner } from "@/features/platform/SubscriptionBanner";
+import { ConsoleVisitBar } from "@/features/platform/ConsoleVisitBar";
 import { focusMenuSearch, MenuSearch, useMenuShortcut } from "./MenuSearch";
 import { IdleTimeout } from "./IdleTimeout";
 import { LanguageSwitch, ThemeSwitch } from "./PreferenceSwitches";
@@ -216,6 +217,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
+      <ConsoleVisitBar />
       <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-ink-200 bg-surface/95 px-4 backdrop-blur">
         <div className="flex items-center gap-2">
           <button type="button" className="rounded-md p-1.5 text-ink-700 hover:bg-ink-100 lg:hidden" onClick={() => setMobileOpen(true)} aria-label={t("Open menu")}>

@@ -3,7 +3,9 @@
 namespace App\Support;
 
 use App\Models\Core\Branch;
+use App\Models\Core\PersonalAccessToken;
 use App\Models\Core\User;
+use App\Platform\Admin\EnterBusiness;
 use App\Services\Core\SettingsService;
 use App\Services\Core\TwoFactorService;
 
@@ -51,6 +53,23 @@ final class UserPayload
             'permissions' => $user->permissionKeys(),
             'disabled_modules' => Modules::disabled(),
             'session_timeout_minutes' => $settings->int('session_timeout_minutes'),
+            'console_visit' => self::consoleVisit($user),
+        ];
+    }
+
+    /** Set when SHEZONI staff opened this business from the PatoPro Console. */
+    private static function consoleVisit(User $user): ?array
+    {
+        $token = $user->currentAccessToken();
+        $visit = $token instanceof PersonalAccessToken ? EnterBusiness::visit($token) : null;
+        if (! $visit) {
+            return null;
+        }
+
+        return [
+            'mode' => $visit['mode'],
+            'business_id' => business()->record()?->id,
+            'expires_at' => $token->expires_at?->toIso8601String(),
         ];
     }
 }

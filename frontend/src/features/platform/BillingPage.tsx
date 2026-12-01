@@ -105,20 +105,20 @@ export function BillingPage() {
           <Crown className="size-8 text-saffron-500" />
           <div className="flex-1">
             <p className="text-sm text-ink-500">{t("Current package")}</p>
-            <p className="text-xl font-bold text-ink-900 dark:text-white">{b.plan.name}</p>
+            <p className="text-xl font-bold text-ink-900">{b.plan.name}</p>
           </div>
           <span className={cn("rounded-full px-3 py-1 text-sm font-semibold", STATE_STYLE[b.state] ?? "bg-ink-100 text-ink-700")}>{b.state_label}</span>
           {b.served_until && (
             <div className="text-right">
               <p className="text-sm text-ink-500">{b.state === "trial" ? t("Free trial until") : t("Paid until")}</p>
-              <p className="font-semibold text-ink-900 dark:text-white">{date(b.served_until)}{b.days_left !== null && b.days_left >= 0 && <span className="ml-1 text-sm font-normal text-ink-500">({t("{days} day(s) left", { days: b.days_left })})</span>}</p>
+              <p className="font-semibold text-ink-900">{date(b.served_until)}{b.days_left !== null && b.days_left >= 0 && <span className="ml-1 text-sm font-normal text-ink-500">({t("{days} day(s) left", { days: b.days_left })})</span>}</p>
             </div>
           )}
         </div>
       </Panel>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-ink-900 dark:text-white">{t("Choose a package")}</h2>
+        <h2 className="text-lg font-semibold text-ink-900">{t("Choose a package")}</h2>
         <CycleSwitch cycle={cycle} onChange={setCycle} />
       </div>
       <PlanCards
@@ -165,12 +165,12 @@ export function BillingPage() {
 </Field>
               )}
             </div>
-            <div className="rounded-xl bg-ink-50 p-4 text-sm dark:bg-ink-800">
+            <div className="rounded-xl bg-ink-50 p-4 text-sm">
               <dl className="space-y-2">
                 <div className="flex justify-between"><dt className="text-ink-500">{t("Package")}</dt><dd className="font-medium">{chosen?.name ?? "—"}</dd></div>
                 <div className="flex justify-between"><dt className="text-ink-500">{t("Period")}</dt><dd className="font-medium">{cycle === "yearly" ? t("12 months") : t("1 month")}</dd></div>
                 <div className="flex justify-between"><dt className="text-ink-500">{t("Starts")}</dt><dd className="font-medium">{date(data.next_period_starts)}</dd></div>
-                <div className="flex justify-between border-t border-ink-200 pt-2 text-base dark:border-ink-700"><dt className="font-semibold">{t("To pay")}</dt><dd className="font-bold">{chosen?.currency ?? "TZS"} {money(amount)}</dd></div>
+                <div className="flex justify-between border-t border-ink-200 pt-2 text-base"><dt className="font-semibold">{t("To pay")}</dt><dd className="font-bold">{chosen?.currency ?? "TZS"} {money(amount)}</dd></div>
               </dl>
               <Button className="mt-4 w-full" icon={<Smartphone className="size-4" />} loading={busy} disabled={!chosen || !phone || !canPay} onClick={pay}>
                 {t("Pay {amount}", { amount: `${chosen?.currency ?? "TZS"} ${money(amount)}` })}
@@ -192,7 +192,7 @@ export function BillingPage() {
               </thead>
               <tbody>
                 {data.payments.map((p) => (
-                  <tr key={p.number} className="border-t border-ink-100 dark:border-ink-800">
+                  <tr key={p.number} className="border-t border-ink-100">
                     <td className="py-2 pr-4 font-mono">{p.number}</td>
                     <td className="py-2 pr-4">{date(p.paid_at ?? p.created_at)}</td>
                     <td className="py-2 pr-4">{p.plan} · {p.billing_cycle === "yearly" ? t("Yearly") : t("Monthly")}</td>
@@ -224,7 +224,7 @@ function PaymentProgress({ payment, onDone }: { payment: PaymentInfo; onDone: ()
       <div className="flex flex-col items-center py-6 text-center">
         <Loader2 className="size-10 animate-spin text-brand-600" />
         <p className="mt-3 text-lg font-semibold">{t("Check your phone")}</p>
-        <p className="mt-1 max-w-md text-sm text-ink-600 dark:text-ink-300">{t("Enter your PIN on the prompt to pay {amount}. This page updates by itself.", { amount: `${payment.currency} ${money(payment.amount)}` })}</p>
+        <p className="mt-1 max-w-md text-sm text-ink-600">{t("Enter your PIN on the prompt to pay {amount}. This page updates by itself.", { amount: `${payment.currency} ${money(payment.amount)}` })}</p>
         <p className="mt-2 font-mono text-xs text-ink-500">{payment.number}</p>
       </div>
     );
@@ -234,7 +234,7 @@ function PaymentProgress({ payment, onDone }: { payment: PaymentInfo; onDone: ()
     <div className="flex flex-col items-center py-6 text-center">
       {ok ? <CheckCircle2 className="size-12 text-brand-600" /> : <XCircle className="size-12 text-ember-600" />}
       <p className="mt-3 text-lg font-semibold">{ok ? t("Payment received") : t("The payment did not go through")}</p>
-      <p className="mt-1 text-sm text-ink-600 dark:text-ink-300">
+      <p className="mt-1 text-sm text-ink-600">
         {ok ? t("Your package is paid until {date}.", { date: date(payment.period_to) }) : (payment.failure_reason ?? t("Please try again."))}
       </p>
       <Button variant="secondary" className="mt-4" onClick={onDone}>{ok ? t("Done") : t("Try again")}</Button>

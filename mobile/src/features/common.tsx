@@ -54,12 +54,25 @@ export function SyncPill({ onDark }: { onDark?: boolean }) {
   );
 }
 
-/** Thin banner under a header when offline. */
+/**
+ * Thin banner under a header when the phone goes offline: shown for 3 seconds,
+ * then hidden (the sync pill keeps saying "Offline" quietly).
+ */
 export function OfflineBanner() {
   const t = useT();
   const c = useColors();
   const { online, lastOkAt } = useSync();
-  if (online !== false) return null;
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (online !== false) {
+      setVisible(false);
+      return;
+    }
+    setVisible(true);
+    const timer = setTimeout(() => setVisible(false), 3000);
+    return () => clearTimeout(timer);
+  }, [online]);
+  if (!visible) return null;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.warningSoft, paddingVertical: 8, paddingHorizontal: space.lg }}>
       <Ionicons name="cloud-offline-outline" size={16} color={c.warning} />

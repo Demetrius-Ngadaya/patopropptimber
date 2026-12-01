@@ -72,7 +72,7 @@ final class CurrentBusiness
 
     public function plan(): PlanAccess
     {
-        return $this->plan ??= $this->record ? PlanAccess::fromPlan($this->record->plan) : PlanAccess::single();
+        return $this->plan ??= $this->record ? PlanAccess::forBusiness($this->record) : PlanAccess::single();
     }
 
     public function toArray(): array

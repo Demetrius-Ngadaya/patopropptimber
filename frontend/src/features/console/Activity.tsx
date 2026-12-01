@@ -11,10 +11,11 @@ import { actionLabel } from "./shared";
 /** What a log entry's details say, in one short line. */
 function summary(a: AuditEntry): string {
   const d = a.details ?? {};
-  const parts = ["note", "reason", "message", "email", "number", "code", "days", "to", "amount"]
+  const lists = ["added", "removed"].filter((k) => Array.isArray(d[k]) && (d[k] as unknown[]).length).map((k) => `${k}: ${(d[k] as string[]).join(", ")}`);
+  const parts = ["mode", "reason", "method", "path", "status", "note", "message", "email", "number", "code", "days", "to", "amount"]
     .filter((k) => d[k] !== undefined && d[k] !== null && typeof d[k] !== "object")
     .map((k) => String(d[k]));
-  return parts.join(" · ");
+  return [...parts, ...lists].join(" · ");
 }
 
 export function ConsoleActivity() {
@@ -41,6 +42,8 @@ export function ConsoleActivity() {
             <option value="">{t("Everything")}</option>
             <option value="login">{t("Sign-ins")}</option>
             <option value="business.">{t("Businesses")}</option>
+            <option value="business.enter">{t("Business visits")}</option>
+            <option value="business.inside">{t("Changes inside businesses")}</option>
             <option value="plan.">{t("Packages")}</option>
             <option value="settings.">{t("Settings")}</option>
             <option value="admin.">{t("Console users")}</option>

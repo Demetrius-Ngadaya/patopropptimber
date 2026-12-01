@@ -12,6 +12,7 @@ use App\Http\Middleware\LogActivity;
 use App\Http\Middleware\ResolveBranch;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use App\Platform\Http\Middleware\ConsoleVisit;
 use App\Platform\Http\Middleware\EnsureBusinessWritable;
 use App\Platform\Http\Middleware\EnsureFeature;
 use App\Platform\Http\Middleware\IdentifyBusiness;
@@ -40,7 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
         // Platform mode: find the business first (everything after reads its database),
         // then refuse changes when its subscription is read-only. Single mode: both do nothing.
-        $middleware->api(prepend: [ForceJsonResponse::class, IdentifyBusiness::class, EnsureBusinessWritable::class, SetLocale::class]);
+        $middleware->api(prepend: [ForceJsonResponse::class, IdentifyBusiness::class, EnsureBusinessWritable::class, ConsoleVisit::class, SetLocale::class]);
 
         $middleware->alias([
             'permission' => CheckPermission::class,

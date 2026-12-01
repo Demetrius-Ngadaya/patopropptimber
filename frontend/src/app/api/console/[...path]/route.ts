@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { CONSOLE_COOKIE, apiUrl, clientIp, forbiddenCsrf, isTrustedWrite, unreachable } from "@/lib/server/backend";
+import { CONSOLE_COOKIE, apiUrl, clientIp, forbiddenCsrf, isTrustedWrite, setSession, unreachable } from "@/lib/server/backend";
 
 /**
  * Same-origin gateway for the PatoPro Console: /api/console/businesses -> {API_URL}/platform/console/businesses
@@ -59,6 +59,19 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
       return res;
     }
     return NextResponse.json(body ?? { success: false }, { status: upstream.status });
+  }
+
+  // Opening a business from the Console: its sign-in goes into that business's own
+  // cookie (path /<slug>), never to the page, and the page is sent there.
+  if (req.method === "POST" && /^businesses\/\d+\/enter$/.test(joined) && upstream.ok) {
+    const body = await upstream.json().catch(() => null);
+    const data = body?.data ?? {};
+    if (data.token && typeof data.slug === "string" && /^[a-z0-9][a-z0-9-]*$/.test(data.slug)) {
+      const res = NextResponse.json({ success: true, message: body.message, data: { url: data.url, slug: data.slug, expires_at: data.expires_at } });
+      setSession(res, data.token, "staff", data.expires_at, `/${data.slug}`);
+      return res;
+    }
+    return NextResponse.json({ success: false, message: "Could not open the business." }, { status: 502 });
   }
 
   const out = new Headers();

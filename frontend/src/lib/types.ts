@@ -21,6 +21,8 @@ export type SessionUser = {
   branches?: Branch[];
   permissions?: string[];
   disabled_modules?: string[];
+  /** Set when SHEZONI staff opened this business from the PatoPro Console. */
+  console_visit?: { mode: "view" | "fix"; business_id: number | null; expires_at: string | null } | null;
   // customer
   customer?: { id: number; code: string; name: string; phone: string | null; email: string | null; address: string | null; city: string | null; balance: string } | null;
 };

@@ -35,8 +35,8 @@ export function PlanCards({ plans, featureLabels, cycle, current, selected, onCh
           <div
             key={plan.code}
             className={cn(
-              "relative flex flex-col rounded-2xl border bg-white p-5 shadow-sm transition dark:bg-ink-900",
-              plan.recommended ? "border-brand-500 ring-2 ring-brand-500/30 lg:-mt-2 lg:mb-2" : "border-ink-100 dark:border-ink-700",
+              "relative flex flex-col rounded-2xl border bg-surface p-5 shadow-sm transition",
+              plan.recommended ? "border-brand-500 ring-2 ring-brand-500/30 lg:-mt-2 lg:mb-2" : "border-ink-100",
               isSelected && "ring-2 ring-saffron-300",
             )}
           >
@@ -45,16 +45,16 @@ export function PlanCards({ plans, featureLabels, cycle, current, selected, onCh
                 <Sparkles className="size-3.5" /> {t("Most popular")}
               </span>
             )}
-            <h3 className="text-lg font-bold text-ink-900 dark:text-white">{plan.name}</h3>
+            <h3 className="text-lg font-bold text-ink-900">{plan.name}</h3>
             {current === plan.code && <span className="mt-1 w-fit rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">{t("Your package")}</span>}
-            {!compact && plan.description && <p className="mt-1 min-h-10 text-sm text-ink-600 dark:text-ink-300">{plan.description}</p>}
+            {!compact && plan.description && <p className="mt-1 min-h-10 text-sm text-ink-600">{plan.description}</p>}
             <div className="mt-4">
-              <span className="text-3xl font-extrabold tracking-tight text-ink-900 dark:text-white">{money(price)}</span>
-              <span className="block text-sm text-ink-600 dark:text-ink-300">{plan.currency} / {cycle === "yearly" ? t("year") : t("month")}</span>
+              <span className="text-3xl font-extrabold tracking-tight text-ink-900">{money(price)}</span>
+              <span className="block text-sm text-ink-600">{plan.currency} / {cycle === "yearly" ? t("year") : t("month")}</span>
               {cycle === "yearly" && <p className="text-xs font-medium text-brand-700">{t("2 months free")}</p>}
             </div>
 
-            <ul className="mt-4 space-y-1.5 text-sm text-ink-700 dark:text-ink-200">
+            <ul className="mt-4 space-y-1.5 text-sm text-ink-700">
               <li className="font-medium">{users(plan.limits.users)} · {branches(plan.limits.branches)}</li>
               <li>{products(plan.limits.products)} · {t("{n} SMS / month", { n: plan.limits.sms_per_month === null ? "∞" : plan.limits.sms_per_month.toLocaleString() })}</li>
               {(everything ? [t("Everything in PatoPro")] : shown.map((f) => featureLabels[f] ?? f)).slice(0, compact ? 4 : 7).map((label) => (
@@ -67,7 +67,7 @@ export function PlanCards({ plans, featureLabels, cycle, current, selected, onCh
               onClick={() => onChoose(plan)}
               className={cn(
                 "mt-5 w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition",
-                plan.recommended || isSelected ? "bg-brand-600 text-white hover:bg-brand-700" : "border border-ink-200 text-ink-800 hover:bg-ink-50 dark:border-ink-600 dark:text-ink-100 dark:hover:bg-ink-800",
+                plan.recommended || isSelected ? "bg-brand-600 text-white hover:bg-brand-700" : "border border-ink-200 text-ink-800 hover:bg-ink-50",
               )}
             >
               {action(plan)}
@@ -82,9 +82,9 @@ export function PlanCards({ plans, featureLabels, cycle, current, selected, onCh
 export function CycleSwitch({ cycle, onChange }: { cycle: "monthly" | "yearly"; onChange: (c: "monthly" | "yearly") => void }) {
   const t = useT();
   return (
-    <div className="inline-flex rounded-full border border-ink-200 bg-white p-1 text-sm dark:border-ink-700 dark:bg-ink-900">
+    <div className="inline-flex rounded-full border border-ink-200 bg-surface p-1 text-sm">
       {(["monthly", "yearly"] as const).map((c) => (
-        <button key={c} type="button" onClick={() => onChange(c)} className={cn("rounded-full px-4 py-1.5 font-medium", cycle === c ? "bg-ink-900 text-white dark:bg-white dark:text-ink-900" : "text-ink-600 dark:text-ink-300")}>
+        <button key={c} type="button" onClick={() => onChange(c)} className={cn("rounded-full px-4 py-1.5 font-medium", cycle === c ? "bg-ink-900 text-surface" : "text-ink-600")}>
           {c === "monthly" ? t("Monthly") : t("Yearly · 2 months free")}
         </button>
       ))}

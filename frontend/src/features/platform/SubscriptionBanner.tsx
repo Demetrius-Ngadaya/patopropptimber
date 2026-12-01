@@ -22,7 +22,7 @@ export function SubscriptionBanner() {
 
   const canPay = can(["settings.view"]);
   const pay = canPay && (
-    <Link href="/admin/billing" className="shrink-0 rounded-lg bg-white/90 px-3 py-1.5 text-sm font-semibold text-ink-900 hover:bg-white">
+    <Link href="/admin/billing" className="shrink-0 rounded-lg bg-surface/90 px-3 py-1.5 text-sm font-semibold text-ink-900 hover:bg-white">
       {t("Pay now")}
     </Link>
   );
@@ -47,7 +47,7 @@ export function SubscriptionBanner() {
   }
   if ((b.state === "trial" || b.state === "active") && b.days_left !== null && b.days_left <= 7) {
     return (
-      <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl bg-ink-900 px-4 py-3 text-white dark:bg-ink-800">
+      <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl bg-night-900 px-4 py-3 text-white">
         <Clock className="size-5 shrink-0 text-saffron-300" />
         <p className="flex-1 text-sm">
           {b.state === "trial"
