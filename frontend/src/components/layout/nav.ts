@@ -22,7 +22,7 @@ export const navigation: NavGroup[] = [
     items: [
       { href: "/admin", label: "Dashboard", icon: Gauge, perm: ["dashboard.view"] },
       { href: "/admin/analysis", label: "Business analysis", icon: BarChart3, perm: ["dashboard.view_financials"] },
-      { href: "/admin/ai/assistant", label: "AI assistant", icon: Sparkles, perm: ["ai.assistant"] },
+      { href: "/admin/ai/assistant", label: "PatoPro assistant", icon: Sparkles, perm: ["ai.assistant"] },
       { href: "/admin/notes", label: "My notes", icon: NotebookPen, perm: ["@staff"], keywords: "memo remember pin kumbukumbu" },
       { href: "/admin/inbox", label: "Messages from management", icon: Inbox, perm: ["@staff"], keywords: "announcement reminder inbox tangazo" },
       { href: "/admin/shifts/mine", label: "My shifts", icon: CalendarClock, perm: ["shifts.own"], keywords: "zamu shift handover cover" },

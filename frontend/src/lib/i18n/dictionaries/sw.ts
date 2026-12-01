@@ -3654,4 +3654,6 @@ export const sw: Record<string, string> = {
   "added": "kimeongezwa",
   "e.g. The owner says the stock report is wrong": "mf. Mmiliki anasema ripoti ya stoo si sahihi",
   "removed": "kimeondolewa",
+  "PatoPro assistant": "Msaidizi wa PatoPro",
+  "The PatoPro assistant is not switched on": "Msaidizi wa PatoPro haujawashwa",
 };

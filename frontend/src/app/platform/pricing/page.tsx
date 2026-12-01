@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Vifurushi" };
 export default function PlatformPricing() {
   if (!platformMode()) notFound();
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-brand-50 to-white dark:from-ink-950 dark:to-ink-950">
+    <div className="min-h-dvh bg-gradient-to-b from-brand-50 via-surface to-surface">
       <PlatformHeader />
       <Pricing />
       <PlatformFooter />

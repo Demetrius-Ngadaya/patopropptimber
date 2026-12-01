@@ -119,7 +119,6 @@ function LoginForm() {
               <form onSubmit={submit} noValidate>
                 <h1 className="text-center text-xl font-semibold tracking-tight text-ink-950">{t("Welcome back! Sign in to continue.")}</h1>
 
-                {params.get("next") && !error && <p className="mt-5 rounded-md bg-saffron-50 px-3 py-2 text-sm text-saffron-700">{t("Please log in to continue.")}</p>}
                 {error && <p role="alert" className="mt-5 rounded-md bg-ember-50 px-3 py-2 text-sm text-ember-700">{error}</p>}
 
                 <div className="mt-6 space-y-4">

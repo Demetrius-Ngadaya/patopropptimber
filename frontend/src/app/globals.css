@@ -12,7 +12,7 @@
  *  ember    errors / destructive
  */
 @theme {
-  --font-sans: "Onest Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --color-ink-950: #0a1426;
   --color-ink-900: #13213b;
@@ -154,7 +154,7 @@
     background: var(--color-paper);
     color: var(--color-ink-900);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01";
+    font-feature-settings: "kern";
     -webkit-font-smoothing: antialiased;
   }
   /* Money and quantities line up in columns */

@@ -36,7 +36,7 @@ export function PlatformHeader() {
 
 export function PlatformFooter() {
   return (
-    <footer className="border-t border-ink-100 py-8 text-center text-sm text-ink-500">
+    <footer className="border-t border-ink-100 py-5 text-center text-sm text-ink-500">
       <p>© {new Date().getFullYear()} {BRAND.companyLegal}</p>
     </footer>
   );
@@ -50,14 +50,14 @@ export function Pricing({ heading = true }: { heading?: boolean }) {
   const plans = data?.data;
 
   return (
-    <section id="bei" className="mx-auto max-w-6xl px-4 py-14">
+    <section id="bei" className={heading ? "mx-auto max-w-6xl px-4 pt-6 pb-8" : "mx-auto max-w-6xl px-4 pt-6 pb-8"}>
       {heading && (
-        <div className="mb-8 text-center">
-          <h2 className="text-3xl font-bold text-ink-900">{t("Simple packages, no surprises")}</h2>
-          <p className="mt-2 text-ink-600">{t("Every package starts with a {days}-day free trial. No payment needed to start.", { days: plans?.trial_days ?? 14 })}</p>
+        <div className="mb-5 text-center">
+          <h2 className="text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-ink-950 sm:text-[32px]">{t("Simple packages, no surprises")}</h2>
+          <p className="mt-1.5 text-ink-600">{t("Every package starts with a {days}-day free trial. No payment needed to start.", { days: plans?.trial_days ?? 14 })}</p>
         </div>
       )}
-      <div className="mb-8 flex justify-center"><CycleSwitch cycle={cycle} onChange={setCycle} /></div>
+      <div className="mb-6 flex justify-center"><CycleSwitch cycle={cycle} onChange={setCycle} /></div>
       {isLoading || !plans ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">{[1, 2, 3, 4, 5].map((i) => <div key={i} className="h-96 animate-pulse rounded-2xl bg-ink-50" />)}</div>
       ) : (
@@ -80,7 +80,7 @@ export function FindBusiness() {
   const clean = slug.trim().toLowerCase().replace(/^.*\//, "");
 
   return (
-    <section id="ingia" className="mx-auto max-w-xl px-4 py-12">
+    <section id="ingia" className="mx-auto max-w-xl px-4 pt-2 pb-10">
       <div className="rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
         <h2 className="flex items-center gap-2 text-xl font-bold text-ink-900"><LogIn className="size-5 text-brand-600" /> {t("Sign in to your business")}</h2>
         <p className="mt-1 text-sm text-ink-600">{t("Type your business address, as in the SMS you received.")}</p>
@@ -116,25 +116,34 @@ export function Landing() {
   return (
     <div className="min-h-dvh bg-gradient-to-b from-brand-50 via-surface to-surface">
       <PlatformHeader />
-      <section className="mx-auto max-w-6xl px-4 pt-14 pb-10 text-center">
-        <h1 className="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight text-ink-900 sm:text-5xl">
-          {t("Run your whole business from one place")}
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-ink-600">
-          {t("Sales, stock, customers, expenses and reports, on the computer and the phone. Open your business in two minutes.")}
-        </p>
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link href="/signup" className="rounded-xl bg-brand-600 px-6 py-3 text-base font-semibold text-white shadow hover:bg-brand-700">{t("Start the 14-day free trial")}</Link>
-          <a href="#bei" className="rounded-xl border border-ink-200 bg-surface px-6 py-3 text-base font-semibold text-ink-800 hover:bg-ink-50">{t("See the packages")}</a>
+      <section className="mx-auto grid max-w-6xl items-center gap-6 px-4 pt-6 pb-4 sm:pt-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+        <div>
+          <h1 className="max-w-xl text-[34px] font-extrabold leading-[1.08] tracking-[-0.025em] text-ink-950 sm:text-[46px]">
+            {t("Run your whole business from one place")}
+          </h1>
+          <p className="mt-3 max-w-xl text-[17px] leading-relaxed text-ink-600">
+            {t("Sales, stock, customers, expenses and reports, on the computer and the phone. Open your business in two minutes.")}
+          </p>
+          <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+            <Link href="/signup" className="rounded-xl bg-brand-600 px-5 py-3 text-center text-[15px] font-semibold text-white shadow-sm hover:bg-brand-700">{t("Start the 14-day free trial")}</Link>
+            <a href="#bei" className="rounded-xl border border-ink-200 bg-surface px-5 py-3 text-center text-[15px] font-semibold text-ink-800 hover:bg-ink-50">{t("See the packages")}</a>
+          </div>
         </div>
+        {/* A real PatoPro screen, on the poster. */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- small WebP shipped with the site */}
+        <img src="/images/posters/patopro-voice-640.webp" srcSet="/images/posters/patopro-voice-640.webp 640w, /images/posters/patopro-voice-1200.webp 1200w"
+          sizes="(max-width: 1024px) 92vw, 420px" width={640} height={641} alt={t("PatoPro: say the products, PatoPro writes the sale")}
+          fetchPriority="high" decoding="async" className="mx-auto hidden w-full max-w-[420px] rounded-2xl shadow-lg sm:block" />
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-4 px-4 py-8 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="mx-auto grid max-w-6xl gap-3 px-4 py-4 sm:grid-cols-2 lg:grid-cols-3">
         {features.map((f) => (
-          <div key={f.title} className="rounded-2xl border border-ink-100 bg-surface p-5">
-            <f.icon className="size-6 text-brand-600" />
-            <h3 className="mt-3 font-semibold text-ink-900">{f.title}</h3>
-            <p className="mt-1 text-sm text-ink-600">{f.text}</p>
+          <div key={f.title} className="flex gap-3 rounded-xl border border-ink-100 bg-surface p-4">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-50"><f.icon className="size-5 text-brand-600" /></div>
+            <div>
+              <h3 className="text-[15px] font-semibold text-ink-950">{f.title}</h3>
+              <p className="mt-0.5 text-sm leading-snug text-ink-600">{f.text}</p>
+            </div>
           </div>
         ))}
       </section>

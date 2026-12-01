@@ -28,3 +28,11 @@
 <FilesMatch "^\.">
     Require all denied
 </FilesMatch>
+
+# Uploaded pictures (products, slides, logos) get new file names when they change,
+# so browsers may keep them for 30 days instead of asking again on every page.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(jpe?g|png|gif|webp|avif|svg|ico)$">
+        Header set Cache-Control "public, max-age=2592000, immutable"
+    </FilesMatch>
+</IfModule>

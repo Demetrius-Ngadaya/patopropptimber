@@ -5,7 +5,17 @@ import type { ApiResponse } from "@/lib/api";
 import { cn } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 
-export type LoginSlide = { id: number; title: string | null; caption: string | null; image_url: string; image_small_url?: string | null };
+export type LoginSlide = { id: number; title: string | null; caption: string | null; image_url: string; image_small_url?: string | null; fit?: "cover" | "contain" };
+
+/**
+ * PatoPro's own posters, shown when the business has not added pictures yet.
+ * Shipped with the website (public/images/posters), so they appear at once.
+ */
+export const PATOPRO_POSTERS: LoginSlide[] = [
+  { id: -1, title: null, caption: null, image_url: "/images/posters/patopro-voice-1200.webp", image_small_url: "/images/posters/patopro-voice-640.webp", fit: "contain" },
+  { id: -2, title: null, caption: null, image_url: "/images/posters/patopro-offline-1200.webp", image_small_url: "/images/posters/patopro-offline-640.webp", fit: "contain" },
+  { id: -3, title: null, caption: null, image_url: "/images/posters/patopro-shop-1200.webp", image_small_url: "/images/posters/patopro-shop-640.webp", fit: "contain" },
+];
 
 const SHOW_MS = 7000;
 const FADE_MS = 1800;
@@ -17,7 +27,9 @@ const FADE_MS = 1800;
  */
 export function LoginSlider({ place = "login", className, onEmpty }: { place?: "login" | "shop"; className?: string; onEmpty?: React.ReactNode } = {}) {
   const q = useApi<ApiResponse<LoginSlide[]>>("public/login-slides", place === "shop" ? { place } : undefined);
-  const slides = q.data?.data ?? [];
+  const own = q.data?.data ?? [];
+  // No pictures of the business's own on the login page: PatoPro's posters instead.
+  const slides = own.length || place === "shop" || q.isLoading ? own : PATOPRO_POSTERS;
   const [index, setIndex] = useState(0);
   const [reduced, setReduced] = useState(false);
 
@@ -65,10 +77,10 @@ export function LoginSlider({ place = "login", className, onEmpty }: { place?: "
           <img
             src={slide.image_url}
             // Phones download the small copy (~3× lighter); big screens the full one.
-            srcSet={slide.image_small_url && slide.image_small_url !== slide.image_url ? `${slide.image_small_url} 960w, ${slide.image_url} 1920w` : undefined}
-            sizes={place === "shop" ? "(max-width: 1100px) 100vw, 1100px" : "(max-width: 1024px) 100vw, 55vw"}
+            srcSet={slide.image_small_url && slide.image_small_url !== slide.image_url ? (slide.fit === "contain" ? `${slide.image_small_url} 640w, ${slide.image_url} 1200w` : `${slide.image_small_url} 960w, ${slide.image_url} 1920w`) : undefined}
+            sizes={place === "shop" ? "(max-width: 1100px) 100vw, 1100px" : slide.fit === "contain" ? "(max-width: 1024px) 100vw, 45vw" : "(max-width: 1024px) 100vw, 55vw"}
             alt={slide.title ?? ""}
-            className={cn("size-full object-cover", i === index && !reduced && "slide-zoom")}
+            className={cn("size-full", slide.fit === "contain" ? "object-contain p-[4%]" : "object-cover", i === index && !reduced && slide.fit !== "contain" && "slide-zoom")}
             loading={i === 0 ? "eager" : "lazy"}
             fetchPriority={i === 0 ? "high" : "low"}
             decoding="async"
@@ -76,7 +88,7 @@ export function LoginSlider({ place = "login", className, onEmpty }: { place?: "
         </div>
       ))}
       {/* Soft shade so an optional caption stays readable on any picture. */}
-      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent" />
+      {current.fit !== "contain" && <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent" />}
       {(current.title || current.caption) && (
         <div key={current.id} className="absolute inset-x-10 bottom-14 max-w-lg text-white transition-opacity duration-700">
           {current.title && <p className="text-2xl font-semibold tracking-tight drop-shadow">{current.title}</p>}

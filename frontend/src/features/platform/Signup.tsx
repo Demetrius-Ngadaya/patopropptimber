@@ -193,7 +193,7 @@ export function Signup() {
   return (
     <div className="min-h-dvh bg-ink-50">
       <PlatformHeader />
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="mx-auto max-w-2xl px-4 pt-6 pb-10">
         <Steps step={!signup ? 1 : signup.status === "waiting_for_code" ? 2 : signup.status === "preparing" ? 3 : 4} />
 
         {!signup && (

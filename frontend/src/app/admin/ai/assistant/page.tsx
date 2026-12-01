@@ -70,9 +70,9 @@ export default function AssistantPage() {
 
   return (
     <Guard perm="ai.assistant">
-      <PageHeader title={t("AI assistant")} description={t("Ask about sales, stock, debts, expenses and staff in plain English or Swahili. It reads live figures you are allowed to see; it cannot change anything.")} />
+      <PageHeader title={t("PatoPro assistant")} description={t("Ask about sales, stock, debts, expenses and staff in plain English or Swahili. It reads live figures you are allowed to see; it cannot change anything.")} />
       {unavailable ? (
-        <Panel><EmptyState icon={<Bot className="size-10" />} title={t("The AI assistant is not switched on")} message={!s.enabled ? t("An administrator can turn on AI features in Settings → AI.") : t("Choose a free AI provider in the backend .env: AI_PROVIDER=groq with GROQ_API_KEY (or gemini, openrouter, or a local ollama). Forecasts, anomaly alerts and credit scores work without it.")} /></Panel>
+        <Panel><EmptyState icon={<Bot className="size-10" />} title={t("The PatoPro assistant is not switched on")} message={!s.enabled ? t("An administrator can turn on AI features in Settings → AI.") : t("Choose a free AI provider in the backend .env: AI_PROVIDER=groq with GROQ_API_KEY (or gemini, openrouter, or a local ollama). Forecasts, anomaly alerts and credit scores work without it.")} /></Panel>
       ) : (
         <div className="grid gap-5 lg:grid-cols-[260px_1fr]">
           <Panel padded={false} className="hidden h-[calc(100vh-14rem)] flex-col overflow-hidden lg:flex">

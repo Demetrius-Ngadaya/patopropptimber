@@ -37,6 +37,22 @@ class SlideImages
         return ['image_path' => $large, 'image_small_path' => $small];
     }
 
+    /**
+     * One picture no larger than $max px on its longest side, as compressed WebP
+     * (product photos: a phone photo of several MB becomes about 60–150 KB).
+     */
+    public function storeOne(UploadedFile $source, string $dir, int $max = 1000): string
+    {
+        $image = $this->open($source->getRealPath());
+        if (! $image) {
+            return $source->store($dir, 'public');
+        }
+        $path = $this->save($this->resize($image, $max, $max), $dir.'/'.Str::uuid());
+        imagedestroy($image);
+
+        return $path;
+    }
+
     private function open(string $path): ?\GdImage
     {
         if (! function_exists('imagecreatefromstring')) {

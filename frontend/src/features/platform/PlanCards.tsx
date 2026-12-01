@@ -47,8 +47,8 @@ export function PlanCards({ plans, featureLabels, cycle, current, selected, onCh
             )}
             <h3 className="text-lg font-bold text-ink-900">{plan.name}</h3>
             {current === plan.code && <span className="mt-1 w-fit rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">{t("Your package")}</span>}
-            {!compact && plan.description && <p className="mt-1 min-h-10 text-sm text-ink-600">{plan.description}</p>}
-            <div className="mt-4">
+            {!compact && plan.description && <p className="mt-1 min-h-10 text-sm leading-snug text-ink-600">{plan.description}</p>}
+            <div className="mt-2">
               <span className="text-3xl font-extrabold tracking-tight text-ink-900">{money(price)}</span>
               <span className="block text-sm text-ink-600">{plan.currency} / {cycle === "yearly" ? t("year") : t("month")}</span>
               {cycle === "yearly" && <p className="text-xs font-medium text-brand-700">{t("2 months free")}</p>}

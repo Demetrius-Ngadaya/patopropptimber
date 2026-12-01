@@ -9,6 +9,7 @@ use App\Models\Catalog\Unit;
 use App\Services\Core\AuditLogger;
 use App\Services\Core\SettingsService;
 use App\Services\Finance\PostingService;
+use App\Services\Site\SlideImages;
 use App\Services\Inventory\StockService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -44,7 +45,7 @@ class ProductService
                 $data['allow_decimal'] = (bool) Unit::query()->whereKey($data['unit_id'])->value('allow_decimal');
             }
             if ($image) {
-                $data['image_path'] = $image->store('products', 'public');
+                $data['image_path'] = app(SlideImages::class)->storeOne($image, 'products');
             }
 
             $product = Product::create(collect($data)->only((new Product)->getFillable())->all());
@@ -85,7 +86,7 @@ class ProductService
         }
         if ($image) {
             $old = $product->image_path;
-            $data['image_path'] = $image->store('products', 'public');
+            $data['image_path'] = app(SlideImages::class)->storeOne($image, 'products');
             if ($old) {
                 Storage::disk('public')->delete($old);
             }

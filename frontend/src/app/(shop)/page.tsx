@@ -9,7 +9,7 @@ import { useCart, type ShopProduct } from "@/features/shop/cart";
 import { usePublicSettings } from "@/lib/public-settings";
 import { cn } from "@/lib/format";
 import { ProductCard } from "@/features/shop/components/ProductCard";
-import { LoginSlider, type LoginSlide } from "@/features/auth/components/LoginSlider";
+import { LoginSlider, PATOPRO_POSTERS, type LoginSlide } from "@/features/auth/components/LoginSlider";
 import { Button, EmptyState, ErrorState, Select, Spinner } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 
@@ -29,7 +29,7 @@ function Catalog() {
   const categories = useApi<ApiResponse<Category[]>>("shop/categories");
   const branches = useApi<ApiResponse<ShopBranch[]>>("shop/branches");
   // Same request as the slider itself (shared cache): decides between pictures and the text heading.
-  const shopSlides = useApi<ApiResponse<LoginSlide[]>>("public/login-slides", { place: "shop" }, { enabled: Boolean(settings?.shop_hero_slides) });
+  const shopSlides = useApi<ApiResponse<LoginSlide[]>>("public/login-slides", { place: "shop" });
   const products = useApi<Paginated<ShopProduct>>("shop/products", { search, category, sort, per_page: perPage, branch_id: branchId ?? undefined });
 
   useEffect(() => {
@@ -65,8 +65,23 @@ function Catalog() {
             </p>
           </section>
         );
+        const ownPictures = (shopSlides.data?.data.length ?? 0) > 0;
+        // No pictures and no heading of the business's own yet: PatoPro's three posters.
+        if (!ownPictures && shopSlides.data && !settings?.shop_tagline && !settings?.shop_hero_subtitle) {
+          return (
+            <section aria-label="PatoPro" className="mb-8 grid grid-cols-3 gap-2 sm:gap-4">
+              {PATOPRO_POSTERS.map((p, i) => (
+                // eslint-disable-next-line @next/next/no-img-element -- small WebP files shipped with the site
+                <img key={p.id} src={p.image_small_url ?? p.image_url} srcSet={`${p.image_small_url} 640w, ${p.image_url} 1200w`}
+                  sizes="(max-width: 1100px) 33vw, 370px" alt="" width={640} height={640}
+                  loading={i === 0 ? "eager" : "lazy"} decoding="async"
+                  className="aspect-square w-full rounded-xl object-cover shadow-sm" />
+              ))}
+            </section>
+          );
+        }
         // The admin chooses: the heading text, or their own pictures (Administration → Pictures).
-        if (!settings?.shop_hero_slides || (shopSlides.data && !shopSlides.data.data.length)) return textHero;
+        if (!settings?.shop_hero_slides || !ownPictures) return textHero;
         return (
           <section className="relative mb-8 aspect-[16/9] max-h-[440px] w-full overflow-hidden rounded-xl bg-night-900 sm:aspect-[16/6]">
             <LoginSlider place="shop" className="rounded-xl" />
