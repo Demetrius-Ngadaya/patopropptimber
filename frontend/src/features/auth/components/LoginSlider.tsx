@@ -5,16 +5,16 @@ import type { ApiResponse } from "@/lib/api";
 import { cn } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 
-export type LoginSlide = { id: number; title: string | null; caption: string | null; image_url: string; image_small_url?: string | null; fit?: "cover" | "contain" };
+export type LoginSlide = { id: number; title: string | null; caption: string | null; image_url: string; image_small_url?: string | null; fit?: "cover" | "contain"; backdrop?: string };
 
 /**
  * PatoPro's own posters, shown when the business has not added pictures yet.
  * Shipped with the website (public/images/posters), so they appear at once.
  */
 export const PATOPRO_POSTERS: LoginSlide[] = [
-  { id: -1, title: null, caption: null, image_url: "/images/posters/patopro-voice-1200.webp", image_small_url: "/images/posters/patopro-voice-640.webp", fit: "contain" },
-  { id: -2, title: null, caption: null, image_url: "/images/posters/patopro-offline-1200.webp", image_small_url: "/images/posters/patopro-offline-640.webp", fit: "contain" },
-  { id: -3, title: null, caption: null, image_url: "/images/posters/patopro-shop-1200.webp", image_small_url: "/images/posters/patopro-shop-640.webp", fit: "contain" },
+  { id: -1, title: null, caption: null, image_url: "/images/posters/patopro-voice-1200.webp", image_small_url: "/images/posters/patopro-voice-640.webp", fit: "contain", backdrop: "linear-gradient(180deg,#0d4399 0%,#0B3D91 80%,#0a1426 80%)" },
+  { id: -2, title: null, caption: null, image_url: "/images/posters/patopro-offline-1200.webp", image_small_url: "/images/posters/patopro-offline-640.webp", fit: "contain", backdrop: "linear-gradient(180deg,#0a1426 0%,#0a1426 87%,#f5b83d 87%)" },
+  { id: -3, title: null, caption: null, image_url: "/images/posters/patopro-shop-1200.webp", image_small_url: "/images/posters/patopro-shop-640.webp", fit: "contain", backdrop: "linear-gradient(180deg,#f3f6fb 0%,#f3f6fb 87%,#157a55 87%)" },
 ];
 
 const SHOW_MS = 7000;
@@ -25,11 +25,11 @@ const FADE_MS = 1800;
  * gently zooming, so the change is barely noticed. Pauses for users who
  * prefer reduced motion, and shows a calm brand backdrop when there are no slides.
  */
-export function LoginSlider({ place = "login", className, onEmpty }: { place?: "login" | "shop"; className?: string; onEmpty?: React.ReactNode } = {}) {
+export function LoginSlider({ place = "login", className, onEmpty, posters = place === "login" }: { place?: "login" | "shop"; className?: string; onEmpty?: React.ReactNode; posters?: boolean } = {}) {
   const q = useApi<ApiResponse<LoginSlide[]>>("public/login-slides", place === "shop" ? { place } : undefined);
   const own = q.data?.data ?? [];
   // No pictures of the business's own on the login page: PatoPro's posters instead.
-  const slides = own.length || place === "shop" || q.isLoading ? own : PATOPRO_POSTERS;
+  const slides = own.length || !posters || q.isLoading ? own : PATOPRO_POSTERS;
   const [index, setIndex] = useState(0);
   const [reduced, setReduced] = useState(false);
 
@@ -73,14 +73,16 @@ export function LoginSlider({ place = "login", className, onEmpty }: { place?: "
           className="absolute inset-0 transition-opacity ease-in-out"
           style={{ opacity: i === index ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
         >
+          {/* The poster's own colours continue around it, so the space is filled. */}
+          {slide.backdrop && <div aria-hidden className="absolute inset-0" style={{ background: slide.backdrop }} />}
           {/* eslint-disable-next-line @next/next/no-img-element -- served from the API storage */}
           <img
             src={slide.image_url}
             // Phones download the small copy (~3× lighter); big screens the full one.
             srcSet={slide.image_small_url && slide.image_small_url !== slide.image_url ? (slide.fit === "contain" ? `${slide.image_small_url} 640w, ${slide.image_url} 1200w` : `${slide.image_small_url} 960w, ${slide.image_url} 1920w`) : undefined}
-            sizes={place === "shop" ? "(max-width: 1100px) 100vw, 1100px" : slide.fit === "contain" ? "(max-width: 1024px) 100vw, 45vw" : "(max-width: 1024px) 100vw, 55vw"}
+            sizes={slide.fit === "contain" ? (place === "shop" ? "440px" : "(max-width: 1024px) 100vw, 55vw") : place === "shop" ? "(max-width: 1100px) 100vw, 1100px" : "(max-width: 1024px) 100vw, 55vw"}
             alt={slide.title ?? ""}
-            className={cn("size-full", slide.fit === "contain" ? "object-contain p-[4%]" : "object-cover", i === index && !reduced && slide.fit !== "contain" && "slide-zoom")}
+            className={cn("relative size-full", slide.fit === "contain" ? "object-contain drop-shadow-2xl" : "object-cover", i === index && !reduced && slide.fit !== "contain" && "slide-zoom")}
             loading={i === 0 ? "eager" : "lazy"}
             fetchPriority={i === 0 ? "high" : "low"}
             decoding="async"
