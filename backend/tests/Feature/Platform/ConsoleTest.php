@@ -219,7 +219,8 @@ class ConsoleTest extends PlatformTestCase
         // Making changes is for owners, and every change is recorded in the Console.
         $this->postJson($enter, ['mode' => 'fix', 'reason' => 'Fix a price'], $staff)->assertStatus(403);
         $fix = $this->postJson($enter, ['mode' => 'fix', 'reason' => 'Fix a price'], $owner)->assertOk();
-        $this->putJson('/api/v1/auth/preferences', ['theme' => 'dark'], ['Authorization' => 'Bearer '.$fix->json('data.token'), 'X-Business' => 'duka-la-juma'])->assertOk();
+        $changed = $this->putJson('/api/v1/auth/preferences', ['theme' => 'dark'], ['Authorization' => 'Bearer '.$fix->json('data.token'), 'X-Business' => 'duka-la-juma']);
+        $this->assertSame(200, $changed->status(), (string) $changed->getContent());
 
         $this->assertSame(2, AuditLog::query()->where('action', 'business.enter')->where('business_id', $business->id)->count());
         $this->assertSame('auth/preferences', AuditLog::query()->where('action', 'business.inside')->value('details')['path']);

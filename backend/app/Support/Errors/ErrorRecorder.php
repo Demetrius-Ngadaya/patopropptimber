@@ -80,7 +80,7 @@ final class ErrorRecorder
             'app_version' => $data['app_version'] ?? null,
             'context' => $context ?: null,
             'fingerprint' => sha1(implode('|', [$source, $data['name'] ?? '', self::normalise((string) $data['message']), $data['kind'] ?? '', $data['page'] ?? ''])),
-        ] + self::who($request));
+        ] + self::who($request, true));
     }
 
     // ------------------------------------------------------------------ inside
@@ -156,9 +156,9 @@ final class ErrorRecorder
     }
 
     /** @return array<string, mixed> */
-    private static function who(Request $request): array
+    private static function who(Request $request, bool $check = false): array
     {
-        $user = self::user($request);
+        $user = self::user($request, $check);
         if (! $user) {
             return self::nobody() + ['ip' => $request->ip(), 'user_agent' => Str::limit((string) $request->userAgent(), 250, '')];
         }
@@ -181,10 +181,17 @@ final class ErrorRecorder
         return ['user_id' => null, 'user_name' => null, 'username' => null, 'user_role' => null, 'user_type' => 'guest', 'ip' => null, 'user_agent' => null];
     }
 
-    private static function user(Request $request): ?User
+    /**
+     * The signed-in person. Refusals and crashes only use a sign-in the request already
+     * checked: the error log must never sign anyone in by itself (that could leave a
+     * sign-in behind for the next request in the same process). Reports from the screen
+     * (errors/report) check the sign-in like any other request.
+     */
+    private static function user(Request $request, bool $check = false): ?User
     {
         try {
-            $user = $request->user() ?? $request->user('sanctum');
+            $guard = auth()->guard('sanctum');
+            $user = $guard->hasUser() ? $guard->user() : ($check ? $request->user('sanctum') : null);
 
             return $user instanceof User ? $user : null;
         } catch (Throwable) {

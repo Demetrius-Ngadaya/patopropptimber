@@ -124,8 +124,13 @@ class ErrorReportTest extends TestCase
         $this->getJson("/api/v1/admin/system/errors/$id")->assertNotFound();
 
         Sanctum::actingAs($dev = $this->developer());
+        // The super admin's two knocks on the hidden pages are refusals; the crash is the one error.
         $this->getJson('/api/v1/admin/system/errors')->assertOk()
-            ->assertJsonPath('summary.open', 1)
+            ->assertJsonPath('summary.open', 3)
+            ->assertJsonPath('summary.open_errors', 1);
+        $this->getJson('/api/v1/admin/system/errors?level=warning')->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('data.0.status', 404);
+        $this->getJson('/api/v1/admin/system/errors?level=error')->assertOk()
+            ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.message', 'Boom on sale 512')
             ->assertJsonPath('data.0.action', 'Adding sales');
         $this->getJson("/api/v1/admin/system/errors/$id")->assertOk()
@@ -133,7 +138,7 @@ class ErrorReportTest extends TestCase
             ->assertJsonPath('data.route', 'admin.sales.store');
 
         $this->postJson("/api/v1/admin/system/errors/$id/resolve", ['note' => 'Fixed in the sale screen'])->assertOk()->assertJsonPath('data.solved', 1);
-        $this->getJson('/api/v1/admin/system/errors')->assertOk()->assertJsonPath('summary.open', 0)->assertJsonCount(0, 'data');
+        $this->getJson('/api/v1/admin/system/errors?level=error')->assertOk()->assertJsonPath('summary.open_errors', 0)->assertJsonCount(0, 'data');
         $this->getJson('/api/v1/admin/system/errors?status=solved')->assertOk()->assertJsonPath('data.0.resolved_by', $dev->name);
 
         $this->postJson("/api/v1/admin/system/errors/$id/reopen")->assertOk();
