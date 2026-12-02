@@ -1675,5 +1675,7 @@
     "Opening :name…": "Inafungua :name…",
     "This business has no Software Engineer role. Run php artisan platform:run db:seed --class=RoleSeeder on the server.": "Biashara hii haina nafasi ya Software Engineer. Endesha php artisan platform:run db:seed --class=RoleSeeder kwenye seva.",
     "This business is not set up yet, so there is nothing to open.": "Biashara hii bado haijaandaliwa, kwa hiyo hakuna cha kufungua.",
-    "You opened this business from the PatoPro Console in view-only mode, so nothing can be changed.": "Umeifungua biashara hii kutoka PatoPro Console kwa kuangalia tu, kwa hiyo hakuna kinachoweza kubadilishwa."
+    "You opened this business from the PatoPro Console in view-only mode, so nothing can be changed.": "Umeifungua biashara hii kutoka PatoPro Console kwa kuangalia tu, kwa hiyo hakuna kinachoweza kubadilishwa.",
+    "Marked as solved.": "Imewekwa kuwa imetatuliwa.",
+    "Opened again.": "Imefunguliwa tena."
 }

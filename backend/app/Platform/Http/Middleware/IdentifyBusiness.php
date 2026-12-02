@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\Response;
 class IdentifyBusiness
 {
     /** Paths (inside /api/v1) that work without a business. */
-    private const CENTRAL = ['health', 'platform', 'platform/*'];
+    private const CENTRAL = ['health', 'platform', 'platform/*', 'errors/report'];
 
     public function __construct(private readonly BusinessManager $businesses) {}
 

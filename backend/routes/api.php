@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Core\ErrorReportController;
 use App\Http\Controllers\Api\V1\Payments\PaymentWebhookController;
 use App\Platform\Http\Controllers\BusinessController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => response()->json(['success' => true, 'status' => 'ok', 'time' => now()->toIso8601String()]))
     ->name('health');
+
+// The website and the phone app reporting an error on the screen (signed in or not).
+Route::post('/errors/report', [ErrorReportController::class, 'report'])->middleware('throttle:30,1')->name('errors.report');
 
 // Which business this is and what its package allows (single mode: always everything).
 Route::get('/business', [BusinessController::class, 'show'])->middleware('throttle:public')->name('business');

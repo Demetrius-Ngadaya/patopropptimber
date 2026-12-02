@@ -62,6 +62,8 @@ export const ACTIONS: Record<string, string> = {
   "plan.create": "Added a package",
   "plan.update": "Changed a package",
   "settings.billing": "Changed payment settings",
+  "error.resolve": "Marked an error as solved",
+  "error.reopen": "Opened an error again",
 };
 
 export function actionLabel(action: string, t: (s: string) => string): string {

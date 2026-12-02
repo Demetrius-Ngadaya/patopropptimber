@@ -20,6 +20,7 @@ if (config('patopro.mode') === 'platform' && ! business()->onPlatform()) {
     Schedule::command('platform:payments:check')->everyFiveMinutes()->withoutOverlapping();
     Schedule::command('platform:reminders')->dailyAt('09:00')->withoutOverlapping();
     Schedule::command('platform:run schedule:run')->everyMinute();
+    Schedule::command('mauzo:prune-errors')->dailyAt('03:10')->withoutOverlapping();
 
     return;
 }
@@ -46,6 +47,7 @@ Schedule::command('mauzo:debt-reminders')->dailyAt('09:00')->withoutOverlapping(
 // Database backup and housekeeping
 Schedule::command('mauzo:backup')->dailyAt('01:30')->withoutOverlapping();
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
+Schedule::command('mauzo:prune-errors')->dailyAt('03:10')->withoutOverlapping();
 
 // AI credit scores (weekly) and month-end depreciation.
 Schedule::command('mauzo:score-credit')->weeklyOn(1, '02:00')->withoutOverlapping();

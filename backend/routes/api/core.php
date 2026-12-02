@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\Core\NotificationRuleController;
 use App\Http\Controllers\Api\V1\Core\RoleController;
 use App\Http\Controllers\Api\V1\Core\SettingController;
 use App\Http\Controllers\Api\V1\Core\SmsController;
+use App\Http\Controllers\Api\V1\Core\ErrorReportController;
 use App\Http\Controllers\Api\V1\Core\SystemModuleController;
 use App\Http\Controllers\Api\V1\Core\UserController;
 use App\Http\Controllers\Api\V1\Core\UserPermissionController;
@@ -60,6 +61,11 @@ Route::prefix('system')->name('system.')->middleware('developer')->group(functio
     Route::put('/modules', [SystemModuleController::class, 'update'])->name('modules.update');
     Route::get('/mobile', [SystemModuleController::class, 'mobile'])->name('mobile.show');
     Route::put('/mobile', [SystemModuleController::class, 'updateMobile'])->name('mobile.update');
+    // Errors people met in this business (who, where, when, doing what).
+    Route::get('/errors', [ErrorReportController::class, 'index'])->name('errors.index');
+    Route::get('/errors/{id}', [ErrorReportController::class, 'show'])->whereNumber('id')->name('errors.show');
+    Route::post('/errors/{id}/resolve', [ErrorReportController::class, 'resolve'])->whereNumber('id')->name('errors.resolve');
+    Route::post('/errors/{id}/reopen', [ErrorReportController::class, 'reopen'])->whereNumber('id')->name('errors.reopen');
 });
 
 // The bell. Every staff member; what each one sees depends on their permissions and branch.

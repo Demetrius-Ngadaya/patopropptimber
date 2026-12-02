@@ -16,6 +16,7 @@ use App\Platform\Http\Middleware\ConsoleVisit;
 use App\Platform\Http\Middleware\EnsureBusinessWritable;
 use App\Platform\Http\Middleware\EnsureFeature;
 use App\Platform\Http\Middleware\IdentifyBusiness;
+use App\Support\Errors\ErrorRecorder;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -60,6 +61,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->dontReport([BusinessException::class]);
 
+        // Every crash goes to the Software Engineer's error log too (who, where, doing what).
+        $exceptions->report(function (Throwable $e) {
+            ErrorRecorder::crash($e);
+        });
+
         $exceptions->render(function (Throwable $e, Request $request) {
             if (! $request->is('api/*') && ! $request->expectsJson()) {
                 return null; // let Laravel render non-API errors normally
@@ -74,6 +80,8 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             if ($e instanceof BusinessException) {
+                ErrorRecorder::refusal($e, $e->status, $request);
+
                 return response()->json([
                     'success' => false,
                     'message' => $e->getMessage(),
@@ -90,6 +98,8 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             if ($e instanceof ThrottleRequestsException) {
+                ErrorRecorder::refusal($e, 429, $request);
+
                 return response()->json([
                     'success' => false,
                     'message' => __('Too many attempts. Please wait a moment and try again.'),
@@ -105,6 +115,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     405 => __('This action is not allowed.'),
                     default => $e->getMessage() ?: __('Request could not be processed.'),
                 };
+                ErrorRecorder::refusal($e, $status, $request);
                 if ($status === 403 && in_array($e->getMessage(), ['', 'This action is unauthorized.'], true)) {
                     $message = __('You do not have permission to perform this action.');
                 }

@@ -9,6 +9,7 @@ import { ScrollMemory } from "@/lib/list-state";
 import { NetworkStatus } from "./NetworkStatus";
 import { BrandColorSync } from "./BrandColorSync";
 import { VisitTracker } from "./VisitTracker";
+import { ErrorReporter } from "./ErrorReporter";
 import { I18nProvider, type Locale } from "@/lib/i18n";
 import { ThemeProvider, useTheme, type ThemePreference } from "@/lib/theme/ThemeProvider";
 
@@ -32,6 +33,7 @@ export function Providers({ children, locale, theme }: { children: React.ReactNo
         <QueryClientProvider client={client}>
           <AuthProvider>
             <NetworkStatus />
+            <ErrorReporter />
             <BrandColorSync />
             <VisitTracker />
             <ScrollMemory />

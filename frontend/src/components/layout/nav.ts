@@ -1,5 +1,5 @@
 import {
-  Activity, CircleHelp, ArrowLeftRight, BadgePercent, BellRing, CalendarClock, ClipboardCheck, Inbox, Megaphone as MegaphoneIcon, NotebookPen, Smartphone, Users2, Bike, Crown, FileCheck2, FileText, Megaphone, Blocks, BarChart3, BookOpenText, Boxes, Briefcase, Building2, CalendarCheck, CalendarDays, ClipboardList,
+  Activity, AlertOctagon, CircleHelp, ArrowLeftRight, BadgePercent, BellRing, CalendarClock, ClipboardCheck, Inbox, Megaphone as MegaphoneIcon, NotebookPen, Smartphone, Users2, Bike, Crown, FileCheck2, FileText, Megaphone, Blocks, BarChart3, BookOpenText, Boxes, Briefcase, Building2, CalendarCheck, CalendarDays, ClipboardList,
   Coins, FileClock, FileSpreadsheet, FolderTree, Gauge, HandCoins, History, Images, Landmark, LayoutGrid, LineChart, ListTree,
   MessageSquareText, PackageSearch, PiggyBank, Receipt, Ruler, ScaleIcon, ScanBarcode, Settings, ShieldAlert, ShieldCheck,
   ShoppingBag, ShoppingCart, SlidersHorizontal, Sparkles, Target, Truck, UserCog, UserRound, Users, Wallet, Warehouse,
@@ -140,6 +140,7 @@ export const navigation: NavGroup[] = [
       { href: "/admin/settings", label: "Settings", icon: Settings, perm: ["settings.view"], keywords: "tin vrn logo receipt company business delivery fee" },
       { href: "/admin/billing", label: "Package & payment", icon: Crown, perm: ["settings.view"], platformOnly: true, keywords: "kifurushi malipo lipia subscription plan upgrade renew azampay" },
       { href: "/admin/system/modules", label: "System modules", icon: Blocks, perm: ["@developer"] },
+      { href: "/admin/system/errors", label: "Errors", icon: AlertOctagon, perm: ["@developer"], keywords: "bugs crash problem hitilafu makosa logs" },
       { href: "/admin/system/mobile", label: "Mobile app server", icon: Smartphone, perm: ["@developer"], keywords: "api url server address app" },
     ],
   },

@@ -5,6 +5,7 @@
 
 import { basePath, onPlatformHome, scoped } from "@/lib/base";
 import { visitorId } from "./visitor";
+import { currentAction, currentPage, reportError } from "./errors";
 
 export type ApiErrorBody = {
   success?: false;
@@ -107,6 +108,12 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   if (branch) headers["X-Branch-Id"] = branch;
   const visitor = visitorId();
   if (visitor) headers["X-Visitor-Id"] = visitor;
+  // What the person was doing, for the Software Engineer's error log (URL-encoded: any language fits a header).
+  if (typeof window !== "undefined") {
+    headers["X-Page"] = encodeURIComponent(currentPage());
+    const action = currentAction();
+    if (action) headers["X-Action"] = encodeURIComponent(action);
+  }
 
   let payload: BodyInit | undefined;
   if (body instanceof FormData) {
@@ -128,14 +135,23 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     });
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
+    // Online, yet the request never got an answer: worth telling the Software Engineer.
+    if (typeof navigator !== "undefined" && navigator.onLine) {
+      reportError({ kind: "request", name: "NetworkError", message: (e as Error).message || "The request failed before the server answered.", method, path, status: 0 });
+    }
     throw new ApiError(0, {});
   }
 
   if (res.status === 204) return undefined as T;
 
+
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const error = new ApiError(res.status, data);
+    // The server (or the gateway in front of it) gave up without PatoPro answering: the API never saw it.
+    if ([502, 503, 504].includes(res.status) && (!error.code || error.code === "API_UNREACHABLE")) {
+      reportError({ kind: "request", name: `HTTP ${res.status}`, message: `The server did not answer (${res.status}).`, method, path, status: res.status });
+    }
     if (res.status === 401 && typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("mz:session-ended", { detail: error.message }));
     }

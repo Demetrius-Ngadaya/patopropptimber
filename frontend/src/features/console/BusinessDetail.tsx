@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarPlus, CreditCard, ExternalLink, Eye, LogIn, MessageSquare, Package, Pause, Pencil, Play, RotateCw, Wrench } from "lucide-react";
+import { AlertOctagon, CalendarPlus, CreditCard, ExternalLink, Eye, LogIn, MessageSquare, Package, Pause, Pencil, Play, RotateCw, Wrench } from "lucide-react";
 import Link from "@/components/ui/Link";
-import { Badge, Button, Checkbox, ConfirmDialog, DescriptionList, ErrorState, Field, Input, Modal, PageHeader, Panel, Select, SkeletonPage, Stat, StatusBadge, Textarea } from "@/components/ui";
+import { Badge, Button, ButtonLink, Checkbox, ConfirmDialog, DescriptionList, ErrorState, Field, Input, Modal, PageHeader, Panel, Select, SkeletonPage, Stat, StatusBadge, Textarea } from "@/components/ui";
 import { date, dateTime, money } from "@/lib/format";
 import { fieldErrors, useAction } from "@/lib/hooks";
 import { useT } from "@/lib/i18n";
@@ -53,6 +53,7 @@ export function ConsoleBusinessDetail({ id }: { id: string }) {
             {b.setup === "ready" && <Button size="sm" variant="saffron" icon={<LogIn className="size-4" />} onClick={() => setDialog("enter")}>{t("Open business")}</Button>}
             <Button size="sm" icon={<CreditCard className="size-4" />} onClick={() => setDialog("pay")}>{t("Record payment")}</Button>
             <Button size="sm" variant="secondary" icon={<CalendarPlus className="size-4" />} onClick={() => setDialog("extend")}>{t("Give free days")}</Button>
+            <ButtonLink size="sm" variant="secondary" icon={<AlertOctagon className="size-4" />} href={`/console/errors?business=${b.id}`}>{t("Errors")}</ButtonLink>
             <Button size="sm" variant="secondary" icon={<Package className="size-4" />} onClick={() => setDialog("plan")}>{t("Change package")}</Button>
             <Button size="sm" variant="secondary" icon={<MessageSquare className="size-4" />} onClick={() => setDialog("message")}>{t("Message owner")}</Button>
             {b.suspended_at

@@ -64,6 +64,12 @@ Route::prefix('platform')->name('platform.')->group(function () {
             Route::get('/settings', [Console\SettingsController::class, 'show'])->name('settings');
             Route::get('/activity', [Console\ActivityController::class, 'index'])->name('activity');
 
+            // Errors people met, in every business.
+            Route::get('/errors', [Console\ErrorsController::class, 'index'])->name('errors.index');
+            Route::get('/errors/{error}', [Console\ErrorsController::class, 'show'])->whereNumber('error')->name('errors.show');
+            Route::post('/errors/{error}/resolve', [Console\ErrorsController::class, 'resolve'])->whereNumber('error')->name('errors.resolve');
+            Route::post('/errors/{error}/reopen', [Console\ErrorsController::class, 'reopen'])->whereNumber('error')->name('errors.reopen');
+
             // Owners only: packages, payment settings and Console staff.
             Route::middleware(AuthenticateAdmin::class.':owner')->group(function () {
                 Route::post('/plans', [Console\PlansController::class, 'store'])->name('plans.store');

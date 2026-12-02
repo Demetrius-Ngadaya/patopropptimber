@@ -47,6 +47,7 @@ export function ConsoleActivity() {
             <option value="plan.">{t("Packages")}</option>
             <option value="settings.">{t("Settings")}</option>
             <option value="admin.">{t("Console users")}</option>
+            <option value="error.">{t("Errors")}</option>
           </Select>
         </div>
         <DataTable columns={columns} rows={data?.data} loading={isLoading} rowKey={(a) => a.id} empty={{ title: t("Nothing yet") }} totals={false} exportable="patopro-console-activity" />

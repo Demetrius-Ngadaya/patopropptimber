@@ -609,4 +609,6 @@ export const SW: Record<string, string> = {
   "The code your business was given, e.g. dablos": "Msimbo uliopewa kwa biashara yako, mfano: dablos",
   "the previous business": "biashara iliyotangulia",
   "{n} changes on this phone are not sent yet. Sign in to {business} with internet first, so they are sent, then change the business code.": "Mabadiliko {n} kwenye simu hii bado hayajatumwa. Ingia kwanza {business} ukiwa na intaneti ili yatumwe, kisha ubadilishe msimbo wa biashara.",
+  "This screen ran into a problem": "Skrini hii imepata tatizo",
+  "The Software Engineer has been told about it. Try again, or go back and continue with your work.": "Mhandisi wa Programu amearifiwa. Jaribu tena, au rudi nyuma uendelee na kazi yako.",
 };

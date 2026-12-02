@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Activity, Building2, CreditCard, LayoutDashboard, LogOut, Menu, Package, Settings, ShieldCheck, Users, X } from "lucide-react";
+import { Activity, AlertOctagon, Building2, CreditCard, LayoutDashboard, LogOut, Menu, Package, Settings, ShieldCheck, Users, X } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { Spinner } from "@/components/ui";
 import { PatoProMark } from "@/components/brand/PatoProLogo";
@@ -25,6 +25,7 @@ const NAV = [
   { href: "/console/businesses", label: "Businesses", icon: Building2 },
   { href: "/console/payments", label: "Payments", icon: CreditCard },
   { href: "/console/packages", label: "Packages", icon: Package },
+  { href: "/console/errors", label: "Errors", icon: AlertOctagon },
   { href: "/console/activity", label: "Activity", icon: Activity },
   { href: "/console/settings", label: "Settings", icon: Settings },
   { href: "/console/staff", label: "Console users", icon: Users, owner: true },

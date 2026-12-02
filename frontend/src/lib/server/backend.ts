@@ -31,7 +31,7 @@ export function forwardHeaders(req: NextRequest, extra: Record<string, string> =
   headers.set("User-Agent", req.headers.get("user-agent") ?? "PatoPro web");
   // x-visitor-id: the anonymous visitor id (visitor counter, chat limits);
   // x-vercel-ip-*: where the visitor is, as Vercel reports it (no extra service needed).
-  for (const name of ["content-type", "x-branch-id", "accept-language", "x-locale", "x-visitor-id", "x-vercel-ip-country", "x-vercel-ip-country-region", "x-vercel-ip-city", "x-vercel-ip-latitude", "x-vercel-ip-longitude", "x-vercel-ip-timezone"]) {
+  for (const name of ["content-type", "x-branch-id", "x-page", "x-action", "x-app-version", "accept-language", "x-locale", "x-visitor-id", "x-vercel-ip-country", "x-vercel-ip-country-region", "x-vercel-ip-city", "x-vercel-ip-latitude", "x-vercel-ip-longitude", "x-vercel-ip-timezone"]) {
     const value = req.headers.get(name);
     if (value) headers.set(name, value);
   }

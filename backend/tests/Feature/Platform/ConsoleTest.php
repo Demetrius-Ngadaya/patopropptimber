@@ -233,4 +233,37 @@ class ConsoleTest extends PlatformTestCase
             $this->assertSame([], array_values(array_intersect($visitors->pluck('id')->all(), User::visibleTo(null)->pluck('id')->all())));
         });
     }
+
+    public function test_errors_from_every_business_come_to_the_console(): void
+    {
+        $this->owner();
+        $business = $this->business('duka-la-juma', 'Duka la Juma', 'biashara', ['trial_ends_at' => now()->addDays(3)]);
+        \Illuminate\Support\Facades\Route::middleware('api')->post('api/v1/test-crash', fn () => throw new \RuntimeException('Boom in the till'))->name('pos.test');
+
+        $this->postJson('/api/v1/test-crash', [], ['X-Business' => 'duka-la-juma', 'X-Page' => '/duka-la-juma/admin/pos'])->assertStatus(500);
+        $this->postJson('/api/v1/errors/report', ['message' => 'Screen crashed', 'name' => 'TypeError', 'page' => '/duka-la-juma/shop'], ['X-Business' => 'duka-la-juma'])->assertStatus(202);
+        $this->postJson('/api/v1/errors/report', ['message' => 'Pricing page crashed', 'page' => '/pricing'])->assertStatus(202); // the platform's own pages
+
+        // Kept centrally, not in the business's own database.
+        $this->assertSame(3, \App\Models\Core\ErrorReport::query()->count());
+        app(BusinessManager::class)->run($business, fn () => $this->assertSame(0, \Illuminate\Support\Facades\DB::table('error_reports')->count()));
+
+        $this->getJson('/api/v1/platform/console/errors')->assertStatus(401);
+        $auth = $this->signIn();
+        $list = $this->getJson('/api/v1/platform/console/errors', $auth)->assertOk()->assertJsonPath('summary.open', 3)->json('data');
+        $this->assertSame(['Pricing page crashed', 'Screen crashed', 'Boom in the till'], array_column($list, 'message'));
+        $this->assertSame('Duka la Juma', $list[2]['business']['name']);
+        $this->assertSame('duka-la-juma', $list[2]['business']['slug']);
+        $this->assertSame('/duka-la-juma/admin/pos', $list[2]['page']);
+        $this->assertNull($list[0]['business']);
+
+        $this->getJson('/api/v1/platform/console/errors?business_id='.$business->id, $auth)->assertOk()->assertJsonCount(2, 'data');
+        $this->getJson('/api/v1/platform/console/errors?source=web', $auth)->assertOk()->assertJsonCount(2, 'data');
+
+        $id = $list[2]['id'];
+        $this->getJson("/api/v1/platform/console/errors/$id", $auth)->assertOk()->assertJsonPath('data.exception_class', 'RuntimeException')->assertJsonPath('data.same.times', 1);
+        $this->postJson("/api/v1/platform/console/errors/$id/resolve", ['note' => 'Fixed'], $auth)->assertOk()->assertJsonPath('data.solved', 1);
+        $this->getJson('/api/v1/platform/console/errors', $auth)->assertOk()->assertJsonPath('summary.open', 2);
+        $this->assertTrue(AuditLog::query()->where('action', 'error.resolve')->where('business_id', $business->id)->exists());
+    }
 }

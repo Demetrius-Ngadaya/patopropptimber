@@ -10,11 +10,30 @@ import { useSession } from '@/lib/session';
 import { usePrefs } from '@/lib/prefs';
 import { wireApp } from '@/lib/wiring';
 import { getDb } from '@/db/database';
-import { ConfirmHost, ToastHost, useColors } from '@/ui';
+import { Button, ConfirmHost, Text, ToastHost, useColors } from '@/ui';
 import { AnimatedSplash } from '@/features/AnimatedSplash';
+import { installErrorReporter, noteScreen, reportError } from '@/lib/errors';
+import { t } from '@/i18n';
+import type { ErrorBoundaryProps } from 'expo-router';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 SplashScreen.setOptions({ duration: 250, fade: true });
+installErrorReporter();
+
+/** A screen crashed: say so, let the person try again, and tell the Software Engineer. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  const c = useColors();
+  useEffect(() => {
+    reportError({ kind: 'crash', name: error.name, message: error.message, stack: error.stack });
+  }, [error]);
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, backgroundColor: c.bg }}>
+      <Text variant="title" center>{t('This screen ran into a problem')}</Text>
+      <Text tone="muted" center>{t('The Software Engineer has been told about it. Try again, or go back and continue with your work.')}</Text>
+      <Button title={t('Try again')} onPress={() => { void retry(); }} />
+    </View>
+  );
+}
 
 export default function RootLayout() {
   const status = useSession((s) => s.status);
@@ -40,6 +59,9 @@ export default function RootLayout() {
 
   // Customers start in the shop ("/" is the staff home screen).
   const path = usePathname();
+  useEffect(() => {
+    noteScreen(path);
+  }, [path]);
   useEffect(() => {
     if (status !== 'ready' || !customer) return;
     if (path === '/' || path.startsWith('/(') || path === '/sign-in' || path === '/register') {

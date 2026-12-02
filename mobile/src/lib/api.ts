@@ -1,5 +1,6 @@
 import { runtime } from './runtime';
 import { t } from '../i18n';
+import { appVersion, currentScreen, reportError } from './errors';
 
 /**
  * PatoPro API client. Every error is an ApiError, with `offline` set when the
@@ -74,6 +75,9 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (options.auth !== false && token) headers.Authorization = `Bearer ${token}`;
   if (branchId) headers['X-Branch-Id'] = String(branchId);
+  // Where in the app this was asked from, for the Software Engineer's error log.
+  if (currentScreen()) headers['X-Page'] = encodeURIComponent(currentScreen());
+  headers['X-App-Version'] = encodeURIComponent(appVersion());
 
   let response: Response;
   try {
@@ -99,6 +103,10 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   if (response.status === 401 && options.auth !== false) {
     runtime.unauthorized();
+  }
+  // A gateway answered instead of PatoPro (the server is down or too slow): PatoPro never saw it.
+  if ((response.status === 502 || response.status === 504) && path !== 'errors/report') {
+    reportError({ kind: 'request', name: `HTTP ${response.status}`, message: `The server did not answer (${response.status}).`, method: options.method ?? 'GET', path, status: response.status });
   }
   if (!response.ok || body.success === false) {
     throw new ApiError(body.message || t('Request failed ({status}).', { status: response.status }), response.status, body.code ?? null, body.errors ?? null, response.status === 502 || response.status === 503 || response.status === 504);
