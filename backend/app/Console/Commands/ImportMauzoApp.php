@@ -233,7 +233,8 @@ class ImportMauzoApp extends Command
             }
             $allStores = (int) $old->can_access_all_stores === 1 || (int) $old->store_id === 0;
             $roleSlug = match (Str::lower((string) $old->role)) {
-                'admin' => $allStores ? 'admin' : 'branch-admin',
+                // MauzoApp's admin for all stores was the owner: in PatoPro only Super Admin may change the business settings.
+                'admin' => $allStores ? 'super-admin' : 'branch-admin',
                 'cashier' => 'cashier',
                 default => 'cashier',
             };
