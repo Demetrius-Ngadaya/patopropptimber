@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,56772,e=>{"use strict";var t=e.i(71645),u=e.i(12598);e.s(["SeedQuery",0,function({queryKey:e,data:i}){let o=(0,u.d)();return(0,t.useState)(()=>(void 0!==i&&void 0===o.getQueryData(e)&&o.setQueryData(e,i),null)),null}])}]);
